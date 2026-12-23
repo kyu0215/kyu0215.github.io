@@ -1,0 +1,167 @@
+/* 공통 글꼴, 색상, 접근성 기본값 */
+@font-face{font-display:swap;font-family:Black;src:url(assets/black.woff2)}@font-face{font-display:swap;font-family:Pretendard;src:url(assets/pretendard.woff2);font-weight:100 900}
+
+:root{
+  --ink:#39201c;--red:#f2493f;
+  font-family:Pretendard,"Malgun Gothic",sans-serif;color:var(--ink);
+  word-break:keep-all
+}
+*{box-sizing:border-box}
+body,h1,p{margin:0}
+body{background:#ffdfdd}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;background:none;color:inherit;padding:0;border:0}
+a,button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #0071a1;outline-offset:5px}
+svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icons{position:absolute;width:0;height:0;overflow:hidden}
+[hidden]{display:none!important}
+
+/* 주차와 메뉴는 밝게, 바로 전화하는 버튼은 진하게 구분한다. */
+header{position:absolute;z-index:3;top:max(26px,env(safe-area-inset-top));right:max(4vw,env(safe-area-inset-right));display:flex;gap:10px}
+.call,.shortcut{display:inline-flex;align-items:center;justify-content:center;gap:.48em;font-weight:750;border-radius:64px;transition:transform .22s,box-shadow .22s;font-size:1.05rem;padding:15px 22px;white-space:nowrap}
+.shortcut{background:#fffaf4;color:var(--ink);box-shadow:0 2px 8px #613e340c}
+.shortcut:disabled{cursor:progress}
+.shortcut svg{color:#c63a2b}
+.call{background:var(--ink);color:white}
+.call svg{width:1.05em;height:1.05em;fill:currentColor;stroke-width:1}
+
+
+/* 기본 대화상자가 없는 구형 브라우저의 안내창 배치 */
+dialog:not([open]){display:none}
+.legacy-dialog[open]{position:fixed;inset:0;margin:auto;z-index:9;box-shadow:0 0 0 100vmax #32170e85}
+@supports not (aspect-ratio:1) {
+  .model::before{content:"";display:block;padding-top:86%}
+}
+
+/* 상호가 사라지면 화면 중앙에 매장만 남는다. */
+.hero{overflow:hidden;background:radial-gradient(ellipse at 46% 43%,#ffede8 0,transparent 69%),linear-gradient(113deg,#ffe3de,#ffdadb 56%,#ffcecf)}
+.hero-inner{position:relative;display:grid;place-items:center;min-height:100vh;min-height:100dvh}
+.intro{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;pointer-events:none;animation:title-out .48s 2.55s ease-in both}
+.intro p{font-size:clamp(1.06rem,2vw,1.55rem);letter-spacing:-.035em;font-weight:600;line-height:1.55;text-align:center;color:#643f36;margin-top:clamp(10px,1.2vw,22px)}
+/* 느린 연결에서도 인트로가 끝나면 준비된 매장 이미지를 보여 준다. */
+h1{font:clamp(52px,15vw,126px)/1.05 Black,sans-serif;white-space:nowrap;letter-spacing:.002em;padding-top:.34em;color:#361e19}
+h1 span{display:inline-block;position:relative;color:#f23c34}
+.crown{position:absolute;width:.69em;height:.48em;left:12%;bottom:106%;transform:rotate(-8deg);stroke:none}
+@keyframes title-out{to{opacity:0;transform:translateY(-10px);visibility:hidden}}
+@keyframes reveal{from{opacity:0;visibility:hidden;transform:translateY(10px) scale(.97)}to{opacity:1;visibility:visible;transform:none}}
+
+/* 캔버스 바깥쪽 10%는 받침대 그림자를 위한 여백이다. */
+.model{width:min(98vw,96vh,1190px);width:min(98vw,96svh,1190px);aspect-ratio:1200/1032;position:relative;animation:reveal .62s 2.95s ease-out backwards}
+/* 도입 화면에서 바로가기를 누르면 3D 매장을 즉시 표시한다. */
+.skip-intro .intro{display:none}
+.skip-intro .model{animation:none}
+.model canvas,.poster{position:absolute;top:-10%;left:-10%;display:block;width:120%;height:120%}
+.poster{pointer-events:none}
+.model canvas{touch-action:pinch-zoom;cursor:grab}
+.model canvas:active{cursor:grabbing}
+.live .poster,.still canvas,.model:not(.live) .tools,.model:not(.live) .markers{display:none}
+.tools{display:flex;gap:10px;position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
+.tools button{color:#78413b;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff9f2bd;box-shadow:0 2px 9px #77352d12}
+.turn svg{width:29px;height:24px}
+.tools:has(.reset[hidden]){opacity:0;pointer-events:none}
+.tools:focus-within,.model:focus-within .tools{opacity:1;pointer-events:auto}
+.model:has(canvas:active) .tools{pointer-events:none}
+
+/* 작은 빛 고리는 클릭할 수 있는 물체의 위치를 따라간다. */
+.marker{position:absolute;width:42px;height:42px;transform:translate(-50%,-50%);display:grid;place-items:center;z-index:2;border-radius:50%;touch-action:manipulation}
+.marker::before,.marker::after{content:"";position:absolute;border-radius:50%;width:15px;height:15px;border:3px solid white;box-sizing:content-box}
+.marker::before{box-shadow:0 2px 7px #61241a5e,0 0 10px #fff7db8c;background:linear-gradient(white,white) center/65% 2px no-repeat,linear-gradient(white,white) center/2px 65% no-repeat,#ff563d;transition:transform .2s}
+.marker::after{animation:pulse 1.9s ease-out infinite;border-width:2px}
+.marker.parking::after{animation-delay:-.9s}
+@keyframes pulse{0%{opacity:1;transform:scale(.96)}80%,100%{opacity:0;transform:scale(2.1)}}
+.marker:is(:hover,:focus-visible,.hovered)::before{transform:scale(1.24);background-color:#e53024}
+.marker span{position:absolute;padding:8px 13px;background:var(--ink);color:#fff;border-radius:16px;font-size:.92rem;font-weight:680;white-space:nowrap;bottom:100%;opacity:0;transform:translateY(6px);transition:opacity .16s,transform .16s;pointer-events:none}
+.marker:is(:hover,:focus-visible,.hovered) span{opacity:1;transform:none}
+canvas.pickable,.tour canvas.pickable{cursor:pointer}
+body:has(dialog[open]){overflow:hidden}
+body:has(.tour[open]) :is(header,.markers,.tools){visibility:hidden}
+@media (max-width:660px){
+  header{top:max(18px,env(safe-area-inset-top));right:max(3vw,env(safe-area-inset-right));gap:clamp(5px,1.8vw,9px)}
+  header :is(.call,.shortcut){min-height:44px;font-size:clamp(.81rem,3.9vw,.94rem);padding:11px clamp(8px,3.1vw,17px);gap:.34em;letter-spacing:-.025em}
+  .call{font-size:.94rem;padding:13px 17px}
+  .model{width:min(100vw,90vh);width:min(100vw,90svh)}
+  .marker{width:38px;height:38px}
+  .marker::before,.marker::after{width:10px;height:10px;border-width:2px}
+}
+@media (max-aspect-ratio:13/10) and (orientation:landscape){.model{width:90svh}}
+@media(hover:hover){
+  .call:hover,.shortcut:enabled:hover{transform:translateY(-3px);box-shadow:0 6px 15px #613e3424}
+  .tools button:hover,.close-parking:hover{background:white}
+}
+
+/* 주차 안내가 열리면 표지판을 카드 중앙까지 확대한다. */
+.parking-info{background:transparent;color:var(--ink);width:min(90vw,400px);max-width:none;border:0;padding:0;overflow:visible}
+.parking-info::backdrop{background:#49262270;backdrop-filter:blur(5px)}
+.parking-card{text-align:center;background:linear-gradient(#fff0de,#fffcf5 65%);border-radius:30px;box-shadow:0 18px 68px #47201b36;padding:24px 16px 33px;max-height:94vh;max-height:94dvh;overflow:auto}
+.close-parking{position:absolute;top:15px;right:15px;background:#fff9;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;z-index:1}
+.big-sign{display:block;aspect-ratio:1;width:auto;height:min(31vh,230px,51vw);height:min(31dvh,230px,51vw);margin:0 auto 12px;filter:drop-shadow(0 9px 6px #6e3e1933)}
+.parking-card h2{font:2.14rem/1.2 Black,sans-serif;letter-spacing:-.035em;margin:0}
+.parking-card p{text-wrap:balance;font-size:clamp(.9rem,4.1vw,1.07rem);letter-spacing:-.025em;line-height:1.6;color:#6b453b;margin:10px 0 20px}
+.parking-card .call{background:#dc3e33}
+@media(max-height:500px){.parking-card{padding:12px}.big-sign{height:24dvh}.parking-card p{margin:5px 0 9px;font-size:1rem}}
+
+/* 매장 내부 전체 화면 */
+.leave,.tour-hint{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:50px;letter-spacing:-.025em;font-weight:700}
+.tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:transparent;overflow:hidden}
+.tour::backdrop{background:transparent}
+.tour canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:pinch-zoom}
+.tour canvas:active{cursor:grabbing}
+.tour canvas:focus-visible{outline-color:#ffb85160;outline-offset:-3px}
+.tour .leave,.tour-hint{position:absolute;z-index:3;background:#fff9f2ef;color:var(--ink);box-shadow:0 3px 14px #32160422}
+.tour:not(.inside) .exit-door{display:none}
+
+.leave{right:max(20px,env(safe-area-inset-right));top:max(20px,env(safe-area-inset-top));padding:13px 19px;font-size:1rem}
+.tour-hint{left:50%;transform:translateX(-50%);bottom:max(22px,env(safe-area-inset-bottom));padding:10px 18px;white-space:nowrap;pointer-events:none;font-size:.94rem}
+.tour-hint svg{width:26px;height:22px}
+.tour:not(.inside) .tour-hint,.tour.looked .tour-hint{display:none}
+
+@media(prefers-reduced-motion:reduce){
+  .intro{animation:hide-title 0s 2.55s both}
+  .model{animation:show-model 0s 2.55s backwards}
+  .marker::after{animation:none;border-color:#fff8;transform:scale(1.38)}
+  .marker::before,.marker span,.call,.shortcut{transition:none}
+}
+@keyframes hide-title{to{visibility:hidden}}
+@keyframes show-model{from{visibility:hidden}to{visibility:visible}}
+/* 벽면 메뉴판과 같은 두 주문 방식을 작은 화면에서도 읽기 쉽게 보여 준다. */
+.tour:not(.inside) .menu-pin{display:none}
+.menu-info{width:min(92vw,466px);height:min(640px,92vh);height:min(640px,92svh);max-height:92dvh;overflow:hidden;padding:0;border:none;background:#fffaf1;color:var(--ink);border-radius:26px;box-shadow:0 18px 68px #371b1266}
+.menu-info::backdrop{background:#32170e85;backdrop-filter:blur(5px)}
+/* 제목과 주문 방식, 하단 안내와 전화 버튼을 고정하고 가운데 목록만 스크롤한다. */
+.menu-card{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;padding:32px clamp(20px,6vw,36px) 26px;text-align:center}
+.close-menu{position:absolute;right:9px;top:9px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
+.close-menu:hover{background:#f7e9df}
+.menu-card h2{margin:4px 0 20px;font:clamp(1.6rem,6.7vw,2.2rem)/1.1 Black,sans-serif;letter-spacing:-.02em}
+.order-type{padding:4px;display:flex;border-radius:30px;background:#f4e6d9}
+.order-type button{flex:1;border-radius:25px;padding:12px 3px;font-weight:720}
+.order-type [aria-pressed=true]{color:white;background:var(--ink)}
+.dishes{
+  margin:14px -10px 16px 0;padding-right:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b88873 #f5eadd;
+  /* 스크롤 막대가 숨겨지는 기기에서도 목록이 더 있는 쪽에만 그림자를 표시한다. */
+  background:
+    linear-gradient(#fffaf1 45%,transparent) top/100% 30px local,
+    linear-gradient(transparent,#fffaf1 55%) bottom/100% 30px local,
+    radial-gradient(ellipse at top,#78351f30,transparent 72%) top/100% 14px scroll,
+    radial-gradient(ellipse at bottom,#78351f30,transparent 72%) bottom/100% 14px scroll;
+  background-repeat:no-repeat
+}
+.dishes dt,.dishes dd{margin:0;display:flex;align-items:center;text-align:left;padding:9px 0;padding:clamp(6px,calc(2dvh - 6px),12px) 0;border-bottom:1px dashed #d7bdab;font-weight:750;letter-spacing:-.025em;font-size:clamp(1rem,4.6vw,1.2rem)}
+.dishes dd{padding-left:8px;justify-content:flex-end;font-variant-numeric:tabular-nums}
+.dishes small{margin-left:6px;font-size:.82em;color:#994735}
+.menu-card p{font-size:.9rem;color:#745344;line-height:1.5;text-wrap:balance}
+.menu-card .call{justify-self:center;margin-top:20px;min-width:160px;justify-content:center;background:#d73c2e}
+@media(max-height:740px){
+  .menu-card{padding-block:19px 14px}
+  .menu-card h2{margin-bottom:12px}
+  .menu-card .call{margin-top:12px;padding-block:12px}
+  .dishes{margin:8px 0}
+  .menu-card p{font-size:.82rem}
+}
+@media(max-height:450px){
+  .menu-card{padding-block:12px}
+  .menu-card h2{font-size:1.4rem;margin:0 0 8px}
+  .order-type button{padding-block:7px}
+  .menu-card .call{margin-top:6px;padding-block:9px}
+}
