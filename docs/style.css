@@ -137,6 +137,23 @@ body:has(.tour[open]) :is(header,.markers,.tools,.greeting,.effect){visibility:h
 .maps a{padding:12px 6px;border:2px solid #b3271d;border-radius:30px;color:#b3271d;font-weight:750}
 .notice-card .call{background:#c9302a;min-width:160px}
 
+/* 쉬는 날에는 문에 거는 팻말이 살짝 흔들리며 나타난다. */
+.closed-info{width:min(86vw,350px);max-width:none;max-height:none;border:0;padding:0;background:transparent;color:var(--ink);overflow:visible}
+.closed-info::backdrop{background:#49262270;backdrop-filter:blur(5px)}
+.closed-sign{text-align:center;transform-origin:50% 11px}
+.closed-info[open] .closed-sign{animation:swing 1.1s ease-out}
+@keyframes swing{0%{opacity:0;transform:rotate(-9deg)}25%{opacity:1;transform:rotate(6deg)}50%{transform:rotate(-3.5deg)}75%{transform:rotate(1.5deg)}to{transform:none}}
+.closed-string{display:block;width:200px;height:76px;margin:0 auto -5px;stroke:#b98a5e;stroke-width:4}
+.closed-string circle{fill:#fff3dd;stroke:#8a5a36}
+.closed-card{padding:26px 22px 24px;border-radius:26px;background:linear-gradient(#fff0de,#fffcf5 65%);border:7px solid #a86b3f;box-shadow:0 18px 68px #47201b66;max-height:calc(100dvh - 90px);overflow:auto}
+.closed-card h2{margin:0 0 14px;font:1.5rem/1.15 Black,sans-serif;letter-spacing:-.01em}
+.closed-card h2 span{display:block;font-size:clamp(4.2rem,23vw,5.6rem);line-height:1.12;color:#d3221b}
+.closed-card p{font-size:1.06rem;line-height:1.6;letter-spacing:-.025em;color:#6b453b;text-wrap:balance}
+.closed-next{font-weight:750}
+.closed-card button{margin-top:18px;min-width:150px;min-height:48px;padding:0 24px;border-radius:64px;background:var(--ink);color:#fff;font-weight:750}
+.closed-card button:hover{background:#5a362f}
+@media(max-height:450px){.closed-string{display:none}.closed-card{max-height:96dvh;padding:12px 18px}.closed-card h2{margin-bottom:4px}.closed-card h2 span{font-size:2.6rem}.closed-card button{margin-top:8px}}
+
 /* 매장 내부 전체 화면 */
 .leave,.tour-hint{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:50px;letter-spacing:-.025em;font-weight:700}
 .tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:transparent;overflow:hidden}
@@ -159,6 +176,7 @@ body:has(.tour[open]) :is(header,.markers,.tools,.greeting,.effect){visibility:h
   .model{animation:show-model 0s 2.55s backwards}
   .marker::after{animation:none;border-color:#fff8;transform:scale(1.38)}
   .marker::before,.marker span,.call,.shortcut{transition:none}
+  .closed-info[open] .closed-sign{animation:none}
 }
 @keyframes hide-title{to{opacity:0;visibility:hidden}}
 @keyframes show-model{from{visibility:hidden}to{visibility:visible}}
@@ -208,12 +226,12 @@ body:has(.tour[open]) :is(header,.markers,.tools,.greeting,.effect){visibility:h
 /* 저시력 사용자의 고대비 설정: 흐린 글자를 진하게 하고 배경색에만 의존하던 버튼에 테두리를 더한다. */
 @media(prefers-contrast:more){
   .intro p{color:var(--title,var(--ink))}
-  .parking-card p,.menu-card p,.notice-card p{color:var(--ink)}
+  .parking-card p,.menu-card p,.notice-card p,.closed-card p{color:var(--ink)}
   .shortcut,.leave,.tools button,.order-type,.close-parking,.close-menu,.copy-address{border:2px solid var(--ink)}
   .call{background:#000!important}
 }
 @media(forced-colors:active){
-  .call,.shortcut,.leave,.tools button,.tour-hint,.close-parking,.close-menu,.close-notice,.copy-address,.order-type button,.parking-card,.menu-info,.notice-info{border:1px solid ButtonText}
+  .call,.shortcut,.leave,.tools button,.tour-hint,.close-parking,.close-menu,.close-notice,.copy-address,.order-type button,.parking-card,.menu-info,.notice-info,.close-closed{border:1px solid ButtonText}
   .order-type [aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}
   .marker::before,.marker::after{forced-color-adjust:none}
 }

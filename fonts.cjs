@@ -36,7 +36,7 @@ async function build() {
   await buildFont(
     'node_modules/@fontsource/black-han-sans/files/black-han-sans-korean-400-normal.woff2',
     'black',
-    '영양왕족발 주차 안내 메뉴판 매장'
+    '영양왕족발 주차 안내 메뉴판 매장 오늘은 휴무'
   )
 }
 build()

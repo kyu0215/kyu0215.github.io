@@ -16,7 +16,7 @@ jobs:
       # 하나가 실패해도 나머지 결과를 모두 확인한다.
       fail-fast: false
       matrix:
-        script: ['test', 'test:mobile', 'test:fallback', 'test:a11y', 'test:event']
+        script: ['test', 'test:mobile', 'test:fallback', 'test:a11y', 'test:event', 'test:closed']
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

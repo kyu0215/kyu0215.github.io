@@ -108,7 +108,7 @@ module.exports = async function eventTest(browser, url) {
   const calm = async () => {
     const page = await open(
       { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' },
-      '?event=halloween'
+      '?event=halloween&closed=0'
     )
     assert.ok(await page.locator('.greeting').isVisible())
     assert.equal(await page.locator('.effect,.greeting button').filter({ visible: true }).count(), 0)
@@ -120,7 +120,7 @@ module.exports = async function eventTest(browser, url) {
   const broken = async () => {
     const page = await browser.newPage({ viewport: { width: 800, height: 700 } })
     await page.route(/celebration|decorations/, (route) => route.abort())
-    await page.goto(url + '?event=christmas')
+    await page.goto(url + '?event=christmas&closed=0')
     await page.waitForSelector('.model.live', { state: 'attached' })
     await page.close()
   }

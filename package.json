@@ -6,6 +6,7 @@
     "test:fallback": "node preview.cjs resilience",
     "test:a11y": "node preview.cjs a11y",
     "test:event": "node preview.cjs event",
+    "test:closed": "node preview.cjs closed",
     "menu": "node menu-html.cjs",
     "fonts": "node fonts.cjs",
     "three": "node three.cjs",

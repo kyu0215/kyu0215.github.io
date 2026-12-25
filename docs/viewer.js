@@ -4,6 +4,7 @@ import { bindPosterShortcuts } from './viewer/shortcuts.js'
 import { createMenu } from './viewer/menu.js'
 import { bindDismiss, prepareDialogs } from './viewer/dialog.js'
 import { prepareNotice } from './viewer/notice.js'
+import { announceClosed } from './viewer/closed.js'
 
 // 3D 코드가 서로를 찾을 때마다 다시 기다리지 않도록 필요한 파일을 한꺼번에 요청한다.
 // 빠진 파일이 있어도 동작하지만 느려지므로 테스트에서 목록을 확인한다.
@@ -59,6 +60,7 @@ const nativeDialogs = prepareDialogs()
 const menu = createMenu()
 bindDismiss(document.querySelector('.parking-info'), '.close-parking')
 prepareNotice()
+announceClosed()
 
 // 크리스마스 같은 날에만 꾸미기 코드를 받는다. 받지 못해도 평소 모습으로 이용할 수 있다.
 const event = currentEvent()

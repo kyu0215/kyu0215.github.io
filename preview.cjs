@@ -28,8 +28,8 @@ const server = http.createServer((req, res) => {
 })
 server.listen(0, '127.0.0.1', async () => {
   const url = 'http://127.0.0.1:' + server.address().port + '/'
-  // 크리스마스 같은 날에 실행해도 결과가 달라지지 않도록 평소 모습으로 검사한다.
-  const plain = url + '?event=none'
+  // 크리스마스나 휴무일에 실행해도 결과가 달라지지 않도록 평소 모습으로 검사한다.
+  const plain = url + '?event=none&closed=0'
   const b = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
   try {
     if (process.argv.includes('resilience')) {
@@ -42,6 +42,10 @@ server.listen(0, '127.0.0.1', async () => {
     }
     if (process.argv.includes('a11y')) {
       await require('./a11y-test.cjs')(b, plain)
+      return
+    }
+    if (process.argv.includes('closed')) {
+      await require('./closed-test.cjs')(b, url)
       return
     }
     if (process.argv.includes('event')) {

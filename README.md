@@ -27,6 +27,10 @@
 - 다른 날에 미리 보려면 주소 끝에 `?event=christmas`를 붙입니다. `newyear`, `seollal`, `chuseok`, `halloween`도 쓸 수 있고, `?event=none`은 평소 모습입니다.
 - 설날과 추석은 2036년까지 적혀 있습니다. 그 뒤의 날짜는 `docs/events.js`에 추가합니다.
 
+## 휴무 안내
+
+쉬는 날에 사이트를 열면 휴무 팻말이 나옵니다. 쉬는 요일과 다음에 여는 시각은 `docs/menu-data.js`의 영업시간을 따릅니다. 다른 날에 미리 보려면 주소 끝에 `?closed=1`을 붙입니다.
+
 ## 로컬 작업
 
 Node.js와 Chrome이 설치된 환경에서 `npm ci`로 도구를 설치합니다.
@@ -36,12 +40,13 @@ Node.js와 Chrome이 설치된 환경에서 `npm ci`로 도구를 설치합니�
 - `npm run test:fallback`으로 그래픽 기능 중단과 로딩 실패를 검사합니다.
 - `npm run test:a11y`로 화면낭독기 안내와 키보드 이동, 주소 복사를 검사합니다.
 - `npm run test:event`로 이벤트 날짜와 장식한 매장의 동작을 검사합니다.
+- `npm run test:closed`로 휴무 팻말을 검사합니다.
 - 메뉴나 가격, 영업시간을 바꾸면 `npm run menu`로 검색용 정보와 매장 안내, 화면낭독기용 표를 갱신합니다. 테스트의 기댓값은 자동으로 바뀝니다.
 - 새 문자를 추가하면 `npm run fonts`로 글꼴을 갱신합니다.
 - 3D 코드에서 Three.js의 새 기능을 쓰면 `npm run three`로 필요한 기능만 담은 `docs/assets/three.min.js`를 갱신합니다.
 - 3D 외관이나 영업시간을 바꾸면 `node preview.cjs poster`로 미리보기와 공유용 이미지를 갱신합니다.
 - `npm run offline`으로 인터넷 없이 열 수 있는 `Youngyang.html`을 만듭니다.
 
-GitHub에 푸시하거나 풀 리퀘스트를 열면 다섯 가지 테스트가 자동으로 실행됩니다. 배포를 막지는 않으므로 실패 알림을 받으면 바로 확인하세요.
+GitHub에 푸시하거나 풀 리퀘스트를 열면 여섯 가지 테스트가 자동으로 실행됩니다. 배포를 막지는 않으므로 실패 알림을 받으면 바로 확인하세요.
 
 테스트 캡처와 오프라인 HTML은 로컬에서 생성되며 배포에 포함되지 않습니다. Three.js와 글꼴의 라이선스는 `docs/assets/`에 있습니다.

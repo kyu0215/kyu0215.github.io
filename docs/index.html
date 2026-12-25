@@ -565,6 +565,23 @@
         </a>
       </div>
     </dialog>
+    <!-- 쉬는 날에만 띄우는 문걸이 팻말. 요일과 다음 영업 시각은 영업시간에 맞춰 채운다. -->
+    <dialog class="closed-info" aria-labelledby="closed-title" aria-describedby="closed-note">
+      <div class="closed-sign">
+        <svg class="closed-string" viewBox="0 0 200 76" aria-hidden="true">
+          <path d="M26 74 100 12l74 62" />
+          <circle cx="100" cy="11" r="8" />
+        </svg>
+        <div class="closed-card">
+          <h2 id="closed-title">오늘은 <span>휴무</span></h2>
+          <div id="closed-note">
+            <p class="closed-day"></p>
+            <p class="closed-next"></p>
+          </div>
+          <button type="button" class="close-closed" autofocus>확인</button>
+        </div>
+      </div>
+    </dialog>
     <!-- 정문을 통과할 때 같은 3D 캔버스를 전체 화면으로 확장한다. -->
     <dialog class="tour" aria-label="영양왕족발 실내 둘러보기">
       <p class="tour-status sr-only" role="status"></p>
