@@ -1,4 +1,4 @@
-import * as T from '../assets/three.module.min.js'
+import * as T from '../assets/three.min.js'
 import { group, mesh, shade } from './primitives.js'
 import { light } from '../quality.js'
 

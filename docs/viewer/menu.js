@@ -5,6 +5,7 @@ import { menuItems } from '../menu-data.js'
 export function createMenu(options) {
   const dialog = document.querySelector('.menu-info')
   const list = dialog.querySelector('.dishes')
+  const status = dialog.querySelector('.menu-status')
   const buttons = dialog.querySelectorAll('[data-type]')
   const pins = document.querySelectorAll('.tour .menu-pin')
   function select(type) {
@@ -24,6 +25,7 @@ export function createMenu(options) {
   function open(type) {
     if (dialog.open) return
     select(type)
+    status.textContent = ''
     dialog.showModal()
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const pin = Array.from(pins).find((p) => p.dataset.menu === type)
@@ -39,7 +41,16 @@ export function createMenu(options) {
     )
   }
   for (const pin of pins) pin.addEventListener('click', () => open(pin.dataset.menu), options)
-  for (const button of buttons) button.addEventListener('click', () => select(button.dataset.type), options)
+  // 목록 전체를 다시 읽지 않도록 바뀐 주문 방식과 메뉴 수만 화면낭독기에 알린다.
+  for (const button of buttons)
+    button.addEventListener(
+      'click',
+      () => {
+        select(button.dataset.type)
+        status.textContent = button.textContent + ' 메뉴 ' + list.querySelectorAll('dt').length + '개'
+      },
+      options
+    )
   bindDismiss(dialog, '.close-menu', options)
   return { open, pins, close: () => dialog.close() }
 }

@@ -1,15 +1,22 @@
 import { setupInteractions } from './interactions.js'
 import { createShop } from '../shop.js'
 import { bindControls } from './controls.js'
-import { createRenderer } from './renderer.js'
+import { createRenderer, pause } from './renderer.js'
 import { createTour } from './tour.js'
 import { bindShortcuts } from './shortcuts.js'
 
-// 3D 기능을 지원하는 브라우저에서만 장면을 조립한다.
-export function mountScene(host, { photo, pig }, menu, onLoss) {
-  const canvas = host.querySelector('canvas')
-  const shop = createShop(photo, pig)
+// 3D 기능을 지원하는 브라우저에서만 장면을 조립하고 그래픽 메모리에 올린다.
+export async function prepareScene(canvas, { photo, pig }, decorate) {
+  const shop = createShop(photo, pig, decorate)
+  await pause()
   const renderer = createRenderer(canvas, shop.scene)
+  await renderer.prepare()
+  return { shop, renderer }
+}
+
+// 준비한 장면을 화면에 표시하고 조작을 연결한다.
+export function mountScene(host, { shop, renderer }, menu, onLoss) {
+  const canvas = host.querySelector('canvas')
   const tour = createTour(host, canvas, shop, renderer, menu)
   const interactions = setupInteractions(host, shop, renderer, tour)
   renderer.afterDraw(interactions.update)
@@ -45,5 +52,9 @@ export function mountScene(host, { photo, pig }, menu, onLoss) {
   let lastHeight = canvas.clientHeight
   resize()
   observer.observe(canvas)
-  bindShortcuts(host, interactions.visitParking, tour.enterForMenu)
+  bindShortcuts(host, {
+    notice: interactions.visitNotice,
+    parking: interactions.visitParking,
+    menu: tour.enterForMenu
+  })
 }

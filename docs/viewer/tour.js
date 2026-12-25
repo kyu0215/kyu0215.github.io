@@ -1,6 +1,6 @@
-import { faceParkingSign } from './parking-camera.js'
+import { faceSign } from './sign-camera.js'
 import { pickAt } from './interactions.js'
-import * as T from '../assets/three.module.min.js'
+import * as T from '../assets/three.min.js'
 
 const { lerp, smoothstep, clamp } = T.MathUtils
 const centerX = 0.55,
@@ -17,6 +17,7 @@ export function createTour(host, canvas, shop, renderer, menu) {
   const enter = document.querySelector('.enter')
   const leave = dialog.querySelector('.leave')
   const exitDoor = dialog.querySelector('.exit-door')
+  const status = dialog.querySelector('.tour-status')
   const camera = new T.PerspectiveCamera(68, 1, 0.025, 300)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const outsideLabel = canvas.getAttribute('aria-label')
@@ -38,15 +39,16 @@ export function createTour(host, canvas, shop, renderer, menu) {
     previous = 0
   let source, focus, yaw, pitch
   let menuOnArrival = false
-  let parkingVisit = null
+  // 표지판이나 안내문을 보러 갈 때만 목적지와 도착한 뒤의 동작을 저장한다.
+  let visit = null
 
   // 시작점에서 한 바퀴 이상 회전한 상태라도 짧은 방향으로 정면에 맞춘다.
   const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle))
   function draw() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight
-    if (parkingVisit) {
-      faceParkingSign(camera, shop.parking, source, progress, w, h)
+    if (visit) {
+      faceSign(camera, visit.sign, source, progress, w, h)
       renderer.renderTour(camera)
       return
     }
@@ -84,12 +86,22 @@ export function createTour(host, canvas, shop, renderer, menu) {
     }
   }
 
+  // 시선을 돌릴 때마다 표식이 바뀌므로 지금 Tab 키로 고를 수 있는 항목을 화면낭독기에 알린다.
+  function announceChoices() {
+    const names = markers.filter(({ button }) => !button.hidden).map(({ button }) => button.textContent.trim())
+    const message = names.length
+      ? '선택할 수 있는 항목: ' + names.join(', ')
+      : '선택할 수 있는 항목이 없습니다. 방향키로 더 둘러보세요.'
+    if (status.textContent !== message) status.textContent = message
+  }
+
   // 돌아올 때는 기존 캔버스를 원래 위치로 복구하고 진입 전의 회전 각도를 그대로 유지한다.
   function finish() {
     cancelAnimationFrame(frame)
     frame = 0
     door.rotation.y = 0
-    parkingVisit = null
+    visit = null
+    status.textContent = ''
     dialog.setAttribute('aria-label', tourLabel)
     dialog.classList.remove('inside', 'looked')
     canvas.setAttribute('aria-label', outsideLabel)
@@ -101,16 +113,17 @@ export function createTour(host, canvas, shop, renderer, menu) {
   }
   function tick(now) {
     frame = 0
-    const duration = parkingVisit ? (destination ? 1750 : 900) : 2250
+    const duration = visit ? (destination ? 1750 : 900) : 2250
     const delta = reduced.matches ? 1 : clamp((now - previous) / duration, 0, 1)
     previous = now
     progress = destination ? Math.min(1, progress + delta) : Math.max(0, progress - delta)
     if (progress === 0 && !destination) return finish()
     draw()
     if (progress !== destination) frame = requestAnimationFrame(tick)
-    else if (parkingVisit) parkingVisit(close)
+    else if (visit) visit.onArrival(close)
     else {
       dialog.classList.add('inside')
+      announceChoices()
       // 이동을 마친 프레임에서만 열어 동작 줄이기와 느린 기기에서도 순서를 지킨다.
       if (menuOnArrival) {
         menuOnArrival = false
@@ -125,10 +138,10 @@ export function createTour(host, canvas, shop, renderer, menu) {
     cancelAnimationFrame(frame)
     frame = requestAnimationFrame(tick)
   }
-  function open(trigger = null, onParkingArrival = null) {
+  function open(trigger = null, destinationSign = null) {
     if (dialog.open) return
-    parkingVisit = onParkingArrival
-    menuOnArrival = Boolean(trigger && !parkingVisit)
+    visit = destinationSign
+    menuOnArrival = Boolean(trigger && !visit)
     const rect = canvas.getBoundingClientRect()
     const { angle, tilt, zoom } = renderer.view()
     source = {
@@ -142,11 +155,11 @@ export function createTour(host, canvas, shop, renderer, menu) {
     pitch = defaultPitch
     focus = trigger || (document.activeElement === enter ? enter : canvas)
     canvas.classList.remove('pickable')
-    if (parkingVisit) dialog.setAttribute('aria-label', '주차 표지판으로 이동')
+    if (visit) dialog.setAttribute('aria-label', visit.sign.name + '으로 이동')
     canvas.setAttribute(
       'aria-label',
-      parkingVisit
-        ? '주차 표지판으로 이동 중입니다. Escape 키로 돌아가세요.'
+      visit
+        ? visit.sign.name + '으로 이동 중입니다. Escape 키로 돌아가세요.'
         : '매장 내부. 드래그하거나 방향키로 둘러보고 양쪽 벽의 메뉴판을 선택하세요. Escape 키로 나가세요.'
     )
     dialog.append(canvas)
@@ -165,7 +178,7 @@ export function createTour(host, canvas, shop, renderer, menu) {
 
   // 실내에서는 눈높이를 유지해 시선만 회전한다.
   function lookAround(dx, dy) {
-    if (parkingVisit || progress !== 1 || !destination) return
+    if (visit || progress !== 1 || !destination) return
     dialog.classList.add('looked')
     yaw += dx
     pitch = clamp(pitch + dy, -1.38, 1.38)
@@ -173,6 +186,7 @@ export function createTour(host, canvas, shop, renderer, menu) {
       frame = requestAnimationFrame(() => {
         frame = 0
         draw()
+        announceChoices()
       })
   }
   enter.disabled = false
@@ -193,12 +207,12 @@ export function createTour(host, canvas, shop, renderer, menu) {
     },
     showMenu: menu.open,
     enterForMenu: (button) => open(button),
-    visitParking: (button, onArrival) => open(button, onArrival),
+    visit: (button, sign, onArrival) => open(button, { sign, onArrival }),
     hover(id) {
       for (const pin of menu.pins) pin.classList.toggle('hovered', id === pin.dataset.menu)
     },
     hit(e) {
-      if (parkingVisit || frame || (dialog.open && progress !== 1)) return false
+      if (visit || frame || (dialog.open && progress !== 1)) return false
       return pickAt(shop, canvas, camera, e, true)
     },
     toggle() {

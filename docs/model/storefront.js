@@ -1,9 +1,10 @@
-import { DoubleSide } from '../assets/three.module.min.js'
+import { DoubleSide } from '../assets/three.min.js'
 import { box, group, white, coral, brown, shade, decal, texture } from './primitives.js'
 import { windowFrame, awning } from './fixtures.js'
 import { plant } from './furnishings.js'
 import { redChair } from './chair.js'
 import { parkingSign } from './parking-sign.js'
+import { windowNotice } from './notice.js'
 import { diningRoom } from './interior.js'
 import { label } from './signage.js'
 
@@ -66,16 +67,17 @@ function addEntrance(face) {
   return hinge
 }
 
-// 정문 왼쪽은 표지판, 오른쪽은 대기용 의자 두 개가 놓인 공간이다.
+// 정문 왼쪽은 표지판과 유리에 붙인 안내문, 오른쪽은 대기용 의자 두 개가 놓인 공간이다.
 export function addStorefront(face, photo, pig) {
   addSigns(face, photo)
   const menus = diningRoom(face, pig)
   const hinge = addEntrance(face)
   awning(face, -2.02, 4, 12)
   awning(face, 2.631, 2.74, 9)
-  plant(face, -3.72, 0.58, 1.04)
+  const pot = plant(face, -3.72, 0.58, 1.04)
   const parking = parkingSign(face)
+  const notice = windowNotice(face)
   redChair(face, 2.03, 0.22)
   redChair(face, 3.08, -0.12)
-  return { door: hinge, parking, menus }
+  return { door: hinge, parking, notice, menus, plant: pot }
 }

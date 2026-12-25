@@ -8,10 +8,21 @@ function nearestHome(value, home) {
   return home + Math.round((value - home) / TURN) * TURN
 }
 
+// 화면을 보지 않아도 회전한 결과를 알 수 있도록 카메라에서 가장 크게 보이는 면을 구한다.
+function visibleSide(angle, tilt) {
+  const up = Math.sin(tilt)
+  const right = Math.sin(angle) * Math.cos(tilt)
+  const front = Math.cos(angle) * Math.cos(tilt)
+  if (Math.abs(up) > 0.8) return up > 0 ? '옥상' : '바닥'
+  if (Math.abs(front) >= Math.abs(right)) return front > 0 ? '정면' : '뒷면'
+  return right > 0 ? '오른쪽 옆면' : '왼쪽 옆면'
+}
+
 // 현재 각도와 목표 각도를 분리한다. 포인터를 놓은 뒤에도 남은 회전이 자연스럽게 이어진다.
 export function bindControls(host, draw, tour, interactions) {
   const canvas = host.querySelector('canvas')
   const reset = host.querySelector('.reset')
+  const status = host.querySelector('.view-status')
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
   const events = new AbortController()
   const options = { signal: events.signal }
@@ -22,6 +33,7 @@ export function bindControls(host, draw, tour, interactions) {
   let drag = null,
     frame = 0
   let previous = 0
+  let side = visibleSide(HOME, ELEVATION)
 
   // 정지 상태에서는 프레임을 예약하지 않는다. 모션 감소 설정 시 즉시 목표 각도로 이동한다.
   function tick(now) {
@@ -37,6 +49,10 @@ export function bindControls(host, draw, tour, interactions) {
     else {
       angle = target
       tilt = pitch
+      // 회전하는 동안에는 알리지 않고, 멈춘 뒤 보이는 면이 달라졌을 때만 한 번 알린다.
+      const current = visibleSide(angle, tilt)
+      if (current !== side) status.textContent = '매장 ' + current + '이 보입니다.'
+      side = current
     }
     draw(angle, tilt)
   }

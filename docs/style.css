@@ -16,6 +16,8 @@ a,button{-webkit-tap-highlight-color:transparent}
 svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .icons{position:absolute;width:0;height:0;overflow:hidden}
 [hidden]{display:none!important}
+/* 화면에는 보이지 않지만 화면낭독기와 검색 엔진은 읽는다. */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* 주차와 메뉴는 밝게, 바로 전화하는 버튼은 진하게 구분한다. */
 header{position:absolute;z-index:3;top:max(26px,env(safe-area-inset-top));right:max(4vw,env(safe-area-inset-right));display:flex;gap:10px}
@@ -38,10 +40,12 @@ dialog:not([open]){display:none}
 .hero{overflow:hidden;background:radial-gradient(ellipse at 46% 43%,#ffede8 0,transparent 69%),linear-gradient(113deg,#ffe3de,#ffdadb 56%,#ffcecf)}
 .hero-inner{position:relative;display:grid;place-items:center;min-height:100vh;min-height:100dvh}
 .intro{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;pointer-events:none;animation:title-out .48s 2.55s ease-in both}
-.intro p{font-size:clamp(1.06rem,2vw,1.55rem);letter-spacing:-.035em;font-weight:600;line-height:1.55;text-align:center;color:#643f36;margin-top:clamp(10px,1.2vw,22px)}
+.intro p{font-size:clamp(1.06rem,2vw,1.55rem);letter-spacing:-.035em;font-weight:600;line-height:1.55;text-align:center;color:var(--subtitle,#643f36);margin-top:clamp(10px,1.2vw,22px)}
+/* 도입 화면이 사라진 뒤에도 화면낭독기에서는 상호가 페이지 제목으로 남는다. */
+.intro>*{visibility:visible}
 /* 느린 연결에서도 인트로가 끝나면 준비된 매장 이미지를 보여 준다. */
-h1{font:clamp(52px,15vw,126px)/1.05 Black,sans-serif;white-space:nowrap;letter-spacing:.002em;padding-top:.34em;color:#361e19}
-h1 span{display:inline-block;position:relative;color:#f23c34}
+h1{font:clamp(52px,15vw,126px)/1.05 Black,sans-serif;white-space:nowrap;letter-spacing:.002em;padding-top:.34em;color:var(--title,#361e19)}
+h1 span{display:inline-block;position:relative;color:var(--accent,#f23c34)}
 .crown{position:absolute;width:.69em;height:.48em;left:12%;bottom:106%;transform:rotate(-8deg);stroke:none}
 @keyframes title-out{to{opacity:0;transform:translateY(-10px);visibility:hidden}}
 @keyframes reveal{from{opacity:0;visibility:hidden;transform:translateY(10px) scale(.97)}to{opacity:1;visibility:visible;transform:none}}
@@ -49,13 +53,13 @@ h1 span{display:inline-block;position:relative;color:#f23c34}
 /* 캔버스 바깥쪽 10%는 받침대 그림자를 위한 여백이다. */
 .model{width:min(98vw,96vh,1190px);width:min(98vw,96svh,1190px);aspect-ratio:1200/1032;position:relative;animation:reveal .62s 2.95s ease-out backwards}
 /* 도입 화면에서 바로가기를 누르면 3D 매장을 즉시 표시한다. */
-.skip-intro .intro{display:none}
+.skip-intro .intro{animation:none;opacity:0;visibility:hidden}
 .skip-intro .model{animation:none}
 .model canvas,.poster{position:absolute;top:-10%;left:-10%;display:block;width:120%;height:120%}
 .poster{pointer-events:none}
 .model canvas{touch-action:pinch-zoom;cursor:grab}
 .model canvas:active{cursor:grabbing}
-.live .poster,.still canvas,.model:not(.live) .tools,.model:not(.live) .markers{display:none}
+.live .poster,.still canvas,.model:not(.live) .tools{display:none}
 .tools{display:flex;gap:10px;position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
 .tools button{color:#78413b;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff9f2bd;box-shadow:0 2px 9px #77352d12}
 .turn svg{width:29px;height:24px}
@@ -69,13 +73,14 @@ h1 span{display:inline-block;position:relative;color:#f23c34}
 .marker::before{box-shadow:0 2px 7px #61241a5e,0 0 10px #fff7db8c;background:linear-gradient(white,white) center/65% 2px no-repeat,linear-gradient(white,white) center/2px 65% no-repeat,#ff563d;transition:transform .2s}
 .marker::after{animation:pulse 1.9s ease-out infinite;border-width:2px}
 .marker.parking::after{animation-delay:-.9s}
+.marker.notice::after{animation-delay:-.45s}
 @keyframes pulse{0%{opacity:1;transform:scale(.96)}80%,100%{opacity:0;transform:scale(2.1)}}
 .marker:is(:hover,:focus-visible,.hovered)::before{transform:scale(1.24);background-color:#e53024}
 .marker span{position:absolute;padding:8px 13px;background:var(--ink);color:#fff;border-radius:16px;font-size:.92rem;font-weight:680;white-space:nowrap;bottom:100%;opacity:0;transform:translateY(6px);transition:opacity .16s,transform .16s;pointer-events:none}
 .marker:is(:hover,:focus-visible,.hovered) span{opacity:1;transform:none}
 canvas.pickable,.tour canvas.pickable{cursor:pointer}
 body:has(dialog[open]){overflow:hidden}
-body:has(.tour[open]) :is(header,.markers,.tools){visibility:hidden}
+body:has(.tour[open]) :is(header,.markers,.tools,.greeting,.effect){visibility:hidden}
 @media (max-width:660px){
   header{top:max(18px,env(safe-area-inset-top));right:max(3vw,env(safe-area-inset-right));gap:clamp(5px,1.8vw,9px)}
   header :is(.call,.shortcut){min-height:44px;font-size:clamp(.81rem,3.9vw,.94rem);padding:11px clamp(8px,3.1vw,17px);gap:.34em;letter-spacing:-.025em}
@@ -84,10 +89,18 @@ body:has(.tour[open]) :is(header,.markers,.tools){visibility:hidden}
   .marker{width:38px;height:38px}
   .marker::before,.marker::after{width:10px;height:10px;border-width:2px}
 }
+/* 휴대폰에서는 아이콘을 글자 위에 올려 버튼 네 개를 한 줄에 놓는다. */
+@media (max-width:500px){
+  header{gap:clamp(5px,1.8vw,8px)}
+  header :is(.call,.shortcut){flex-direction:column;gap:5px;min-width:clamp(62px,18.5vw,76px);padding:9px clamp(4px,1.6vw,8px) 8px;border-radius:18px;line-height:1.2}
+  header :is(.call,.shortcut) svg{width:1.4em;height:1.4em}
+}
 @media (max-aspect-ratio:13/10) and (orientation:landscape){.model{width:90svh}}
 @media(hover:hover){
   .call:hover,.shortcut:enabled:hover{transform:translateY(-3px);box-shadow:0 6px 15px #613e3424}
   .tools button:hover,.close-parking:hover{background:white}
+  .maps a:hover{background:#f7e9df}
+  .copy-address:hover{background:#ecd8c7}
 }
 
 /* 주차 안내가 열리면 표지판을 카드 중앙까지 확대한다. */
@@ -101,13 +114,38 @@ body:has(.tour[open]) :is(header,.markers,.tools){visibility:hidden}
 .parking-card .call{background:#dc3e33}
 @media(max-height:500px){.parking-card{padding:12px}.big-sign{height:24dvh}.parking-card p{margin:5px 0 9px;font-size:1rem}}
 
+/* 유리에 붙인 종이와 같은 빨간 머리글 아래에 영업시간, 주소, 지도 링크를 둔다. */
+.notice-info{width:min(90vw,400px);max-width:none;max-height:94vh;max-height:94dvh;border:0;padding:0;overflow:auto;background:#fffaf1;color:var(--ink);border-radius:18px;box-shadow:0 18px 68px #47201b66}
+.notice-info::backdrop{background:#49262270;backdrop-filter:blur(5px)}
+.notice-card{position:relative;text-align:center;padding-bottom:26px}
+.notice-card>:not(h2,button,.call){margin-inline:clamp(20px,6vw,32px)}
+.close-notice{position:absolute;top:11px;right:11px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:white}
+.close-notice:hover{background:#ffffff2e}
+.close-notice:focus-visible{outline-color:white;outline-offset:-3px}
+.notice-card h2{font:2.14rem/1.2 Black,sans-serif;letter-spacing:-.02em;margin:0;padding:15px 56px 13px;background:#c9302a;color:#fff9eb}
+.notice-card h3{margin-block:20px 8px;font-size:.95rem;font-weight:800;color:#b3271d}
+.hours{display:grid;grid-template-columns:1fr auto;margin-block:0;font-size:clamp(1rem,4.6vw,1.16rem);letter-spacing:-.025em;font-weight:750}
+.hours :is(dt,dd){margin:0;padding:7px 0;border-bottom:1px dashed #d7bdab;text-align:left}
+.hours dd{text-align:right;font-variant-numeric:tabular-nums}
+.hours .closed{color:#d3221b}
+.notice-card p{margin-block:10px 0;font-size:.86rem;line-height:1.5;color:#6b453b;text-wrap:balance}
+.notice-card address{font-style:normal;font-weight:750;font-size:clamp(1rem,4.6vw,1.16rem);letter-spacing:-.025em}
+.place{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px}
+.copy-address{display:inline-flex;align-items:center;justify-content:center;gap:.35em;min-width:78px;min-height:34px;padding:5px 11px;border-radius:20px;background:#f4e6d9;font-size:.88rem;font-weight:750}
+.copy-address svg{width:1em;height:1em}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-block:12px 18px}
+.maps a{padding:12px 6px;border:2px solid #b3271d;border-radius:30px;color:#b3271d;font-weight:750}
+.notice-card .call{background:#c9302a;min-width:160px}
+
 /* 매장 내부 전체 화면 */
 .leave,.tour-hint{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:50px;letter-spacing:-.025em;font-weight:700}
 .tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:transparent;overflow:hidden}
 .tour::backdrop{background:transparent}
 .tour canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:pinch-zoom}
 .tour canvas:active{cursor:grabbing}
-.tour canvas:focus-visible{outline-color:#ffb85160;outline-offset:-3px}
+/* 실내의 밝은 벽과 어두운 가구 위에서 모두 보이도록 두 색으로 초점을 표시한다. */
+.tour canvas:focus-visible{outline:3px solid #00547a;outline-offset:-3px}
+.tour:has(canvas:focus-visible)::after{content:"";position:absolute;inset:3px;z-index:1;border:3px solid #fff;pointer-events:none}
 .tour .leave,.tour-hint{position:absolute;z-index:3;background:#fff9f2ef;color:var(--ink);box-shadow:0 3px 14px #32160422}
 .tour:not(.inside) .exit-door{display:none}
 
@@ -122,7 +160,7 @@ body:has(.tour[open]) :is(header,.markers,.tools){visibility:hidden}
   .marker::after{animation:none;border-color:#fff8;transform:scale(1.38)}
   .marker::before,.marker span,.call,.shortcut{transition:none}
 }
-@keyframes hide-title{to{visibility:hidden}}
+@keyframes hide-title{to{opacity:0;visibility:hidden}}
 @keyframes show-model{from{visibility:hidden}to{visibility:visible}}
 /* 벽면 메뉴판과 같은 두 주문 방식을 작은 화면에서도 읽기 쉽게 보여 준다. */
 .tour:not(.inside) .menu-pin{display:none}
@@ -149,7 +187,6 @@ body:has(.tour[open]) :is(header,.markers,.tools){visibility:hidden}
 }
 .dishes dt,.dishes dd{margin:0;display:flex;align-items:center;text-align:left;padding:9px 0;padding:clamp(6px,calc(2dvh - 6px),12px) 0;border-bottom:1px dashed #d7bdab;font-weight:750;letter-spacing:-.025em;font-size:clamp(1rem,4.6vw,1.2rem)}
 .dishes dd{padding-left:8px;justify-content:flex-end;font-variant-numeric:tabular-nums}
-.dishes small{margin-left:6px;font-size:.82em;color:#994735}
 .menu-card p{font-size:.9rem;color:#745344;line-height:1.5;text-wrap:balance}
 .menu-card .call{justify-self:center;margin-top:20px;min-width:160px;justify-content:center;background:#d73c2e}
 @media(max-height:740px){
@@ -159,9 +196,80 @@ body:has(.tour[open]) :is(header,.markers,.tools){visibility:hidden}
   .dishes{margin:8px 0}
   .menu-card p{font-size:.82rem}
 }
+/* 크게 확대하거나 화면이 낮으면 목록만 좁게 스크롤하지 않고 안내창 전체를 스크롤한다. */
 @media(max-height:450px){
-  .menu-card{padding-block:12px}
+  .menu-card{padding-block:12px;overflow:auto;grid-template-rows:none}
+  .dishes{overflow:visible;background:none}
   .menu-card h2{font-size:1.4rem;margin:0 0 8px}
   .order-type button{padding-block:7px}
   .menu-card .call{margin-top:6px;padding-block:9px}
+}
+
+/* 저시력 사용자의 고대비 설정: 흐린 글자를 진하게 하고 배경색에만 의존하던 버튼에 테두리를 더한다. */
+@media(prefers-contrast:more){
+  .intro p{color:var(--title,var(--ink))}
+  .parking-card p,.menu-card p,.notice-card p{color:var(--ink)}
+  .shortcut,.leave,.tools button,.order-type,.close-parking,.close-menu,.copy-address{border:2px solid var(--ink)}
+  .call{background:#000!important}
+}
+@media(forced-colors:active){
+  .call,.shortcut,.leave,.tools button,.tour-hint,.close-parking,.close-menu,.close-notice,.copy-address,.order-type button,.parking-card,.menu-info,.notice-info{border:1px solid ButtonText}
+  .order-type [aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}
+  .marker::before,.marker::after{forced-color-adjust:none}
+}
+
+/* 이벤트 날짜에만 쓰는 배경, 인사말, 떨어지는 효과. 날짜와 문구는 events.js에 있다. */
+[data-event]{--title:#fff6ea;--subtitle:#f6e3d6;--accent:#ff8073;--banner:#c9302a;--banner-text:#fff9eb}
+[data-event] body{background:var(--sky)}
+[data-event] :is(h1,h1 span,.intro p){transition:color .7s}
+[data-event] .intro{z-index:2}
+[data-event=christmas]{--sky:#1f3d5f;--scene:radial-gradient(ellipse at 50% 46%,#31597c 0,transparent 68%),linear-gradient(#152c47,#264a6d 60%,#3a6184)}
+[data-event=halloween]{--sky:#221638;--accent:#ffb347;--scene:radial-gradient(ellipse at 50% 62%,#8a4337 0,transparent 64%),linear-gradient(#1d1331,#3b2150 55%,#6b3148);--banner:#e8741a;--banner-text:#24132b;--moon:radial-gradient(circle,#fff0bd 0 34%,#ffdf9a59 35%,transparent 70%)}
+[data-event=newyear]{--sky:#ffd9b0;--title:#361e19;--subtitle:#5c342a;--accent:#cf2a22;--scene:linear-gradient(#ffe9c9,#ffc9a0 58%,#ffa98c);--moon:radial-gradient(circle,#fff7da 0 38%,#ffe9a880 39%,transparent 70%)}
+[data-event=seollal]{--sky:#ffdce1;--title:#361e19;--subtitle:#5c342a;--accent:#cf2a22;--scene:radial-gradient(ellipse at 50% 42%,#fff6f3 0,transparent 66%),linear-gradient(120deg,#ffe3e6,#ffcdd6 60%,#f8b9c6)}
+[data-event=chuseok]{--sky:#262a55;--scene:linear-gradient(#1f2349,#3d3d74 55%,#7d5a78);--banner:#f3bf4b;--banner-text:#33200f;--moon:radial-gradient(circle,#fff3c6 0 46%,#ffe7a34d 47%,transparent 70%)}
+.hero::before,.hero-inner::before{content:"";position:absolute;pointer-events:none}
+.hero::before{inset:0;background:var(--scene,none);animation:dusk .9s both}
+@keyframes dusk{from{opacity:0}}
+/* 해와 달은 도입 문구를 가리지 않도록 매장과 함께 나타난다. */
+.hero-inner::before{--span:78vmin;width:var(--span);height:var(--span);left:calc(50% - var(--span)*.3);top:calc(50% - var(--span)*.82);background:var(--moon,none);animation:reveal .8s 2.95s ease-out backwards}
+.skip-intro::before{animation:none!important}
+[data-event=halloween] .hero-inner::before{--span:44vmin;left:calc(50% + 21vmin);top:calc(50% - 47vmin)}
+@media(max-aspect-ratio:1){[data-event=halloween] .hero-inner::before{left:calc(50% + 2vmin);top:calc(50% - 72vmin)}}
+/* 어두운 배경에서도 전화 버튼의 모양이 보이게 한다. */
+[data-event] header .call{box-shadow:0 0 0 2px #ffffff47}
+.greeting{position:absolute;z-index:3;top:max(26px,env(safe-area-inset-top));left:max(4vw,env(safe-area-inset-left));display:flex;align-items:center;gap:6px;min-height:50px;padding:3px 5px 3px 22px;border-radius:64px;background:var(--banner);color:var(--banner-text);font-size:1.05rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap;box-shadow:0 3px 14px #2a150f2b;animation:dusk .9s both}
+.greeting button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%}
+.greeting button:hover{background:#ffffff2e}
+.greeting button:focus-visible{outline-color:currentColor;outline-offset:-4px}
+.greeting svg{width:18px;height:18px;stroke-width:3.4}
+.greeting :is(.off,.stopped .on){display:none}
+.greeting .stopped .off{display:inline;fill:currentColor}
+.effect{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.effect i{position:absolute;left:var(--x);top:0;width:calc(var(--w,9px)*var(--size));height:calc(var(--h,9px)*var(--size));background:var(--tint,#fff);border-radius:50%;animation:drift var(--time) var(--delay) linear infinite}
+@keyframes drift{from{transform:translate3d(0,-6vh,0)}50%{transform:translate3d(var(--sway),50vh,0) rotate(200deg)}to{transform:translate3d(0,106vh,0) rotate(400deg)}}
+[data-event=seollal] .effect i{--w:14px;--h:12px;--tint:#ff9fb4;border-radius:10% 80% 30% 80%}
+[data-event=seollal] .effect i:nth-child(3n){--tint:#fff2f4}
+[data-event=chuseok] .effect i{--w:17px;--h:13px;--tint:#e88b2e;border-radius:4% 85%}
+[data-event=chuseok] .effect i:nth-child(3n){--tint:#cf4a30}
+[data-event=chuseok] .effect i:nth-child(3n+1){--tint:#f3c24e}
+[data-event=newyear] .effect i{--w:8px;--h:15px;--tint:#e0332c;border-radius:2px}
+[data-event=newyear] .effect i:nth-child(4n){--tint:#fffaf0}
+[data-event=newyear] .effect i:nth-child(4n+1){--tint:#f0a92b}
+[data-event=newyear] .effect i:nth-child(4n+2){--tint:#2f7fd0}
+/* 박쥐는 떨어지지 않고 화면을 가로질러 난다. */
+[data-event=halloween] .effect i{--w:34px;--h:18px;left:0;top:var(--x);border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 36'%3E%3Cpath fill='%23120a1f' d='M34 11 38 4l3 8q12-14 27-8-11 5-11 17-7-6-13 3-5-3-10 12-5-15-10-12-6-9-13-3Q11 9 0 4q15-6 27 8l3-8Z'/%3E%3C/svg%3E") center/contain no-repeat;animation-name:fly}
+[data-event=halloween] .effect i:nth-child(3n){display:none}
+@keyframes fly{from{transform:translate3d(-12vw,0,0)}25%{transform:translate3d(20vw,-26px,0) rotate(-8deg) scaleX(.72)}50%{transform:translate3d(50vw,18px,0) rotate(7deg)}75%{transform:translate3d(80vw,-20px,0) rotate(-6deg) scaleX(.72)}to{transform:translate3d(112vw,0,0)}}
+/* 안내창이나 실내를 보는 동안에는 뒤에서 계속 움직이지 않는다. */
+body:has(dialog[open]) .effect i{animation-play-state:paused}
+@media(max-width:1100px){.greeting{top:calc(max(26px,env(safe-area-inset-top)) + 62px);min-height:46px;font-size:1rem}}
+@media(max-width:660px){.greeting{top:calc(max(18px,env(safe-area-inset-top)) + 58px);left:max(3vw,env(safe-area-inset-left))}}
+@media(max-width:500px){.greeting{top:calc(max(18px,env(safe-area-inset-top)) + 76px);left:50%;translate:-50%}}
+@media(max-height:450px){.greeting,.effect{display:none}}
+@media(prefers-reduced-motion:reduce){
+  .effect,.greeting button{display:none}
+  .greeting{padding-right:22px}
+  .hero::before,.greeting{animation:none}
+  .hero-inner::before{animation:show-model 0s 2.55s backwards}
 }

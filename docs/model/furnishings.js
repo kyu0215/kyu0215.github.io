@@ -1,4 +1,4 @@
-import * as T from '../assets/three.module.min.js'
+import * as T from '../assets/three.min.js'
 import { group, box, cylinder, oval, shade, white, brown } from './primitives.js'
 
 // 테이블 한 개와 네 자리 의자, 식기, 따뜻한 펜던트 조명을 배치한다.

@@ -1,4 +1,4 @@
-import { ExtrudeGeometry, Shape, ShapeGeometry } from '../assets/three.module.min.js'
+import { ExtrudeGeometry, Shape, ShapeGeometry } from '../assets/three.min.js'
 import { mesh, box, group, coral, shade, decal, texture } from './primitives.js'
 
 const pi = Math.PI

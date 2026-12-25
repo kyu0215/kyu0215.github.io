@@ -1,5 +1,4 @@
-import * as T from '../assets/three.module.min.js'
-import { RoundedBoxGeometry } from '../assets/RoundedBoxGeometry.js'
+import * as T from '../assets/three.min.js'
 import { light } from '../quality.js'
 
 const pi = Math.PI
@@ -35,7 +34,7 @@ export function box(p, c, x, y, z, w, h, d, r = 0.025) {
   if (!shapes.has(k))
     shapes.set(
       k,
-      r ? new RoundedBoxGeometry(w, h, d, !light && r > 0.04 ? 3 : 1, r) : new T.BoxGeometry(w, h, d)
+      r ? new T.RoundedBoxGeometry(w, h, d, !light && r > 0.04 ? 3 : 1, r) : new T.BoxGeometry(w, h, d)
     )
   return mesh(p, shapes.get(k), c, x, y, z)
 }
@@ -64,18 +63,23 @@ export function cylinder(p, c, x, y, z, r1, r2, h) {
   return mesh(p, shapes.get(key), c, x, y, z)
 }
 
+const textureScale = light ? 0.5 : 1
+
 // 간판이나 유리 무늬를 캔버스에 그린 뒤 색을 보존하는 sRGB 텍스처로 변환한다.
 export function texture(w, h, fn) {
   const canvas = document.createElement('canvas')
-  const scale = light ? 0.5 : 1
-  canvas.width = Math.ceil(w * scale)
-  canvas.height = Math.ceil(h * scale)
+  canvas.width = Math.ceil(w * textureScale)
+  canvas.height = Math.ceil(h * textureScale)
   const ctx = canvas.getContext('2d')
-  ctx.scale(scale, scale)
+  ctx.scale(textureScale, textureScale)
   fn(ctx, w, h)
   const map = new T.CanvasTexture(canvas)
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = light ? 1 : 4
+  // 그래픽 메모리에 올린 뒤에는 다시 쓰지 않는 캔버스의 메모리를 비운다.
+  map.onUpdate = () => {
+    canvas.width = canvas.height = 0
+  }
   return map
 }
 
@@ -94,6 +98,7 @@ export function decal(p, map, x, y, z, w, h) {
 }
 
 // 창틀과 화분이 닿는 곳에 부드러운 그림자를 더한다. flat은 바닥에 놓을 때 사용한다.
+// Safari는 ctx.filter를 지원하지 않으므로 캔버스 밖에 그린 사각형의 그림자만 안쪽에 남긴다.
 const shadows = new Map()
 export function shade(p, x, y, z, w, h, a = 0.42, flat = false, blur = 22) {
   const key = [a, blur].join()
@@ -101,9 +106,11 @@ export function shade(p, x, y, z, w, h, a = 0.42, flat = false, blur = 22) {
     shadows.set(
       key,
       texture(256, 256, (ctx) => {
-        ctx.filter = 'blur(' + (light ? blur / 2 : blur) + 'px)'
-        ctx.fillStyle = 'rgba(47,12,12,' + a + ')'
-        ctx.fillRect(blur * 2, blur * 2, 256 - blur * 4, 256 - blur * 4)
+        // 그림자의 흐림과 거리는 ctx.scale의 영향을 받지 않아 배율을 직접 곱한다.
+        ctx.shadowColor = 'rgba(47,12,12,' + a + ')'
+        ctx.shadowBlur = blur * 2 * textureScale
+        ctx.shadowOffsetX = 512 * textureScale
+        ctx.fillRect(blur * 2 - 512, blur * 2, 256 - blur * 4, 256 - blur * 4)
       })
     )
   const obj = decal(p, shadows.get(key), x, y, z, w, h)

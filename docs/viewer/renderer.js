@@ -1,5 +1,8 @@
-import * as T from '../assets/three.module.min.js'
+import * as T from '../assets/three.min.js'
 import { light, pixelLimit, pixelRatio, contextOptions } from '../quality.js'
+
+// 밀린 입력과 애니메이션을 먼저 처리하도록 잠시 쉰다.
+export const pause = () => new Promise((resolve) => setTimeout(resolve))
 
 // 카메라만 움직이는 정적 매장이므로 그림자 맵은 처음 한 번만 계산한다.
 export function createRenderer(canvas, scene) {
@@ -11,6 +14,20 @@ export function createRenderer(canvas, scene) {
     needsUpdate: true
   })
   const camera = new T.OrthographicCamera(-6, 6, 5, -5, 0.1, 60)
+
+  // 셰이더는 백그라운드에서 준비하고 텍스처는 나누어 올려 첫 장면을 그릴 때 화면이 멈추지 않게 한다.
+  async function prepare() {
+    await renderer.compileAsync(scene, camera)
+    const maps = new Set()
+    scene.traverse(({ material }) => material?.map && maps.add(material.map))
+    let started = performance.now()
+    for (const map of maps) {
+      renderer.initTexture(map)
+      if (performance.now() - started < 12) continue
+      await pause()
+      started = performance.now()
+    }
+  }
 
   // 직교 카메라의 가로 시야는 고정하고 캔버스 높이에 맞춰 세로 시야만 조정한다.
   function resize() {
@@ -73,6 +90,7 @@ export function createRenderer(canvas, scene) {
     }
   }
   return {
+    prepare,
     signPreview,
     afterDraw(callback) {
       onDraw = callback

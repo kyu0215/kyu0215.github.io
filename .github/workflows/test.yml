@@ -1,0 +1,32 @@
+name: 테스트
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      # 하나가 실패해도 나머지 결과를 모두 확인한다.
+      fail-fast: false
+      matrix:
+        script: ['test', 'test:mobile', 'test:fallback', 'test:a11y', 'test:event']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run ${{ matrix.script }}
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: checks-${{ strategy.job-index }}
+          path: checks

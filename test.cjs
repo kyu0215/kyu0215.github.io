@@ -1,5 +1,9 @@
 const assert = require('node:assert/strict')
+const { loadMenu } = require('./menu-html.cjs')
 module.exports = async (p) => {
+  // 가격이나 메뉴를 바꿔도 테스트를 고치지 않도록 사이트와 같은 메뉴 파일에서 기댓값을 만든다.
+  const { menuItems, hours, closedDays } = await loadMenu()
+  const expected = (type) => menuItems(type).flatMap(({ name, price }) => [name, price])
   p.setDefaultTimeout(6500)
   // 드래그, 버튼, 키보드 조작으로 화면이 바뀌고 원래 각도로 복귀하는지 확인한다.
   const bounds = await p.locator('.model').boundingBox()
@@ -33,7 +37,9 @@ module.exports = async (p) => {
 
   // 90도씩 세로로 돌려 옥상, 뒤집힌 매장, 바닥을 통과한 후 처음 각도로 돌아온다.
   const height = await p.locator('.model').evaluate((el) => el.clientHeight)
-  const startY = Math.ceil(bounds.y)
+  // 상단 버튼이 매장 위쪽과 겹치는 크기에서도 매장을 잡도록 버튼 아래에서 시작한다.
+  const header = await p.locator('header').boundingBox()
+  const startY = Math.ceil(Math.max(bounds.y, header.y + header.height + 1))
   await p.mouse.move(x, startY)
   await p.mouse.down()
   for (let i = 1; i <= 4; i++) {
@@ -92,6 +98,21 @@ module.exports = async (p) => {
   await p.screenshot({ path: 'checks/parking.png' })
   await p.keyboard.press('Escape')
   await parking.waitFor({ state: 'hidden' })
+  // 유리에 붙인 종이를 누르면 영업시간과 주소, 지도 링크를 볼 수 있다.
+  const notice = p.locator('.notice-info')
+  await p.mouse.click(scene.x + scene.width * 0.25, scene.y + scene.height * 0.715)
+  await notice.waitFor({ state: 'visible' })
+  const times = hours.map(({ open, close }) => open + '~' + close)
+  if (closedDays()) times.push('휴무')
+  assert.deepEqual(await notice.locator('.hours dd').allTextContents(), times)
+  assert.equal(await notice.locator('address').innerText(), '서울 서대문구 가재울로 39')
+  assert.deepEqual(await notice.locator('.maps a').evaluateAll((links) => links.map((a) => a.href)), [
+    'https://map.naver.com/p/entry/place/35150108',
+    'https://place.map.kakao.com/24709960'
+  ])
+  await p.screenshot({ path: 'checks/notice.png' })
+  await p.keyboard.press('Escape')
+  await notice.waitFor({ state: 'hidden' })
   // 정문을 직접 클릭해 입장하고 시선을 바꾼 뒤 키보드로 퇴장한다.
   const tour = p.locator('.tour')
   const model = await p.locator('.model').boundingBox()
@@ -102,16 +123,9 @@ module.exports = async (p) => {
   // 왼쪽 벽면 자체를 누르고 포장 가격으로 전환한 뒤 닫아도 실내에 남는다.
   const menu = p.locator('.menu-info')
   const dishes = menu.locator('.dishes')
-  const checkMenuNames = async () => {
+  const checkMenu = async (type) => {
     assert.equal(await menu.locator('h2').innerText(), '메뉴판')
-    const coldJokbal = dishes.locator('dt').filter({ hasText: /냉채/ })
-    assert.equal(await coldJokbal.count(), 1)
-    assert.equal(await coldJokbal.innerText(), '냉채 족발 中')
-    assert.equal(await coldJokbal.evaluate((item) => item.nextElementSibling.textContent), '38,000원')
-    assert.deepEqual((await dishes.locator('dt').allTextContents()).slice(0, 2), [
-      '족발 大 (앞발)',
-      '족발 中(뒷발)'
-    ])
+    assert.deepEqual(await dishes.locator('> *').allTextContents(), expected(type))
   }
   const menuLayout = () =>
     menu.evaluate((el) =>
@@ -123,33 +137,11 @@ module.exports = async (p) => {
   await p.waitForSelector('[data-menu=dine]:visible')
   await p.mouse.click(405, 342)
   await menu.waitFor({ state: 'visible', timeout: 4000 })
-  assert.equal(await menu.locator('dt').count(), 7)
-  await checkMenuNames()
+  await checkMenu('dine')
   const dineLayout = await menuLayout()
-  assert.deepEqual((await menu.locator('.dishes > *').allTextContents()).slice(-4), [
-    '어리굴젓',
-    '5,000원',
-    '부추 굴젓 비빔밥',
-    '5,000원'
-  ])
-  assert.equal(await menu.locator('dd').first().textContent(), '39,000원')
   await menu.locator('[data-type=takeout]').click()
-  assert.equal(await menu.locator('dt').count(), 10)
-  await checkMenuNames()
+  await checkMenu('takeout')
   assert.deepEqual(await menuLayout(), dineLayout)
-  assert.deepEqual((await menu.locator('.dishes > *').allTextContents()).slice(-10), [
-    '어리굴젓 (약 200g)',
-    '6,000원',
-    '무말랭이',
-    '1,000원',
-    '부추',
-    '1,000원',
-    '상추셋트',
-    '1,000원',
-    '된장국',
-    '1,000원'
-  ])
-  assert.equal(await menu.locator('dd').first().textContent(), '34,000원')
   await p.screenshot({ path: 'checks/menu.png' })
   await dishes.evaluate((el) => {
     el.scrollTop = el.scrollHeight
@@ -185,6 +177,10 @@ module.exports = async (p) => {
   await parking.waitFor({ state: 'visible' })
   await p.screenshot({ path: 'checks/parking-mobile.png' })
   await p.locator('.close-parking').click()
+  await p.locator('.marker.notice').click()
+  await notice.waitFor({ state: 'visible' })
+  await p.screenshot({ path: 'checks/notice-mobile.png' })
+  await p.locator('.close-notice').click()
   await p.locator('.enter').click()
   await p.waitForSelector('.tour.inside')
   await p.waitForTimeout(350)
@@ -224,12 +220,20 @@ module.exports = async (p) => {
   await p.locator('.close-parking').click()
   await tour.waitFor({ state: 'hidden' })
   await p.waitForSelector('#parking-shortcut:focus')
+  await p.locator('#notice-shortcut').click()
+  await notice.waitFor({ state: 'visible' })
+  assert.ok(await tour.isVisible())
+  assert.equal(await tour.evaluate((el) => el.classList.contains('inside')), false)
+  await p.screenshot({ path: 'checks/notice-visit.png' })
+  await p.locator('.close-notice').click()
+  await tour.waitFor({ state: 'hidden' })
+  await p.waitForSelector('#notice-shortcut:focus')
   await p.locator('#menu-shortcut').click()
   await menu.waitFor({ state: 'visible' })
   assert.ok(await p.locator('.tour.inside').isVisible())
   assert.equal(await menu.locator('[aria-pressed=true]').textContent(), '매장 식사')
   await menu.locator('[data-type=takeout]').click()
-  assert.equal(await menu.locator('dt').count(), 10)
+  await checkMenu('takeout')
   for (const link of await p.locator('.call').all()) {
     assert.equal((await link.textContent()).trim(), '전화걸기')
     assert.equal(await link.getAttribute('href'), 'tel:023748386')
@@ -241,6 +245,6 @@ module.exports = async (p) => {
   await tour.waitFor({ state: 'hidden' })
   await p.waitForSelector('#menu-shortcut:focus')
   console.log(
-    '3D 회전, 상호 전환, 전화 링크, 주차 안내, 양쪽 실내 메뉴와 가격 전환, 정문 출입, 반응형 화면 검사 통과'
+    '3D 회전, 상호 전환, 전화 링크, 주차 안내, 영업시간과 지도 링크, 양쪽 실내 메뉴와 가격 전환, 정문 출입, 반응형 화면 검사 통과'
   )
 }

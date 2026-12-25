@@ -1,10 +1,14 @@
 {
   "private": true,
   "scripts": {
-    "test": "node preview.cjs test",
+    "test": "node menu-html.cjs --check && node three.cjs --check && node preview.cjs test",
     "test:mobile": "node preview.cjs mobile",
     "test:fallback": "node preview.cjs resilience",
+    "test:a11y": "node preview.cjs a11y",
+    "test:event": "node preview.cjs event",
+    "menu": "node menu-html.cjs",
     "fonts": "node fonts.cjs",
+    "three": "node three.cjs",
     "offline": "node standalone.cjs"
   },
   "dependencies": {
@@ -15,6 +19,7 @@
     "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "subset-font": "^2.10.0"
+    "subset-font": "^2.10.0",
+    "three": "0.180.0"
   }
 }

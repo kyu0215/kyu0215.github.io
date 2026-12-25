@@ -6,7 +6,8 @@ export function label(p, x, y, z, w, h, { vertical = false, onDoor = false, phot
     c.textAlign = 'center'
     c.textBaseline = 'middle'
     if (!vertical) {
-      // 사진 양쪽을 다르게 잘라 접시 모양 테두리에 맞춘다.
+      // 사진 양쪽을 다르게 잘라 접시 모양 테두리에 맞춘다. 자를 위치는 사진 너비에 대한 비율이다.
+      const size = photo.naturalWidth
       for (const u of [211, 2349]) {
         c.save()
         c.shadowColor = '#764c40'
@@ -20,7 +21,8 @@ export function label(p, x, y, z, w, h, { vertical = false, onDoor = false, phot
         c.beginPath()
         c.ellipse(u, 165, 168, 110, 0, 0, 2 * Math.PI)
         c.clip()
-        c.drawImage(photo, u === 211 ? 0 : 190, 120, 900, 590, u - 169, 54, 338, 222)
+        const left = u === 211 ? 0 : 0.152 * size
+        c.drawImage(photo, left, 0.096 * size, 0.72 * size, 0.472 * size, u - 169, 54, 338, 222)
         c.restore()
       }
       c.font = '800 62px Pretendard'

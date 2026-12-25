@@ -1,5 +1,5 @@
 import { menuBoard } from './menu-board.js'
-import * as T from '../assets/three.module.min.js'
+import * as T from '../assets/three.min.js'
 import { box, cylinder, decal, group, oval, shade, texture, white, brown } from './primitives.js'
 import { table, plant } from './furnishings.js'
 
