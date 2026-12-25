@@ -2,7 +2,7 @@
 @font-face{font-display:swap;font-family:Black;src:url(assets/black.woff2)}@font-face{font-display:swap;font-family:Pretendard;src:url(assets/pretendard.woff2);font-weight:100 900}
 
 :root{
-  --ink:#39201c;--red:#f2493f;
+  --ink:#39201c;
   font-family:Pretendard,"Malgun Gothic",sans-serif;color:var(--ink);
   word-break:keep-all
 }

@@ -12,13 +12,9 @@ dist
 dist-ssr
 *.local
 
-# Local preview output, standalone build and old deployment packages
+# Local preview output and standalone build
 /checks/
 /Youngyang.html
-/shop.png
-/site.tar
-/site-*.tar
-/.sites-archive-*/
 
 # Editor directories and files
 .vscode/*

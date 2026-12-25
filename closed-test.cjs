@@ -13,9 +13,10 @@ module.exports = async function closedTest(browser, url) {
   const work = openings.findIndex((time) => time)
   const errors = []
   const phone = { viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true }
-  const visit = async (time, options) => {
+  const visit = async (time, options, script) => {
     const page = await browser.newPage({ ...phone, ...options })
     page.setDefaultTimeout(20000)
+    if (script) await page.addInitScript(script)
     page.on('pageerror', (e) => errors.push(e.message))
     await page.clock.setFixedTime(new Date(time + '+09:00'))
     await page.goto(url)
@@ -52,10 +53,15 @@ module.exports = async function closedTest(browser, url) {
   }
   // 도입 화면 중에 메뉴를 먼저 열면 매장으로 돌아온 뒤에 알린다.
   const busyVisitor = async () => {
-    const page = await visit(date(rest, '12:00:00'), { reducedMotion: 'reduce' })
+    // 느린 컴퓨터에서도 메뉴를 먼저 열 수 있도록 도입 화면을 멈춰 둔다. 메뉴를 열면 도입 화면은 바로 끝난다.
+    const page = await visit(date(rest, '12:00:00'), { reducedMotion: 'reduce' }, () =>
+      addEventListener('DOMContentLoaded', () => {
+        for (const animation of document.querySelector('.intro').getAnimations()) animation.pause()
+      })
+    )
     await page.locator('#menu-shortcut:enabled').tap()
     await page.waitForSelector('.menu-info[open]')
-    await page.waitForTimeout(3200)
+    await page.waitForTimeout(500)
     assert.equal(await page.locator('.closed-info[open]').count(), 0)
     await page.locator('.close-menu').tap()
     await page.locator('.leave').tap()
