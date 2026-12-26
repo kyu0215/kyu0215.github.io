@@ -1,4 +1,4 @@
-import { light } from '../quality.js'
+import { lowPower } from '../quality.js'
 
 // 배경, 인사말, 떨어지는 효과로 화면을 이벤트에 맞게 꾸민다. 3D 화면이 없어도 똑같이 동작한다.
 export function celebrate({ id, greeting, effect }) {
@@ -20,7 +20,7 @@ export function celebrate({ id, greeting, effect }) {
   const sky = document.createElement('div')
   sky.className = 'effect'
   sky.setAttribute('aria-hidden', 'true')
-  const count = light ? 14 : innerWidth < 600 ? 22 : 36
+  const count = lowPower ? 14 : innerWidth < 600 ? 22 : 36
   for (let i = 1; i <= count; i++) {
     const mix = (step) => (i * step) % 1
     const piece = document.createElement('i')

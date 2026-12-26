@@ -10,7 +10,8 @@
 | --- | --- |
 | 가게 설명, 주차 안내, 주소와 지도 링크, 전화 연결 | `docs/index.html` |
 | 매장 식사 및 포장 메뉴와 가격, 영업시간 | `docs/menu-data.js` (수정 후 `npm run menu`) |
-| 검색 엔진에 알리는 상호, 주소, 전화번호 | `menu-html.cjs` (수정 후 `npm run menu`) |
+| 3D 간판과 안내문, 검색 엔진에 쓰는 주소와 전화번호 | `docs/menu-data.js` (수정 후 `npm run menu`, 화면에 적은 주소와 전화 연결은 `docs/index.html`도 수정) |
+| 검색 엔진에 알리는 상호 | `menu-html.cjs` (수정 후 `npm run menu`) |
 | 공유 제목과 설명, 화면낭독기용 매장 안내 | `docs/index.html` |
 | 화면 배치와 반응형 스타일 | `docs/style.css` |
 | 매장과 소품 모델링 | `docs/model/` |
@@ -42,6 +43,7 @@ Node.js와 Chrome이 설치된 환경에서 `npm ci`로 도구를 설치합니�
 - `npm run test:event`로 이벤트 날짜와 장식한 매장의 동작을 검사합니다.
 - `npm run test:closed`로 휴무 팻말을 검사합니다.
 - 메뉴나 가격, 영업시간을 바꾸면 `npm run menu`로 검색용 정보와 매장 안내, 화면낭독기용 표를 갱신합니다. 테스트의 기댓값은 자동으로 바뀝니다.
+- 새 검사를 추가하려면 `(browser, url)`을 받는 파일을 만들고 `preview.cjs`의 `tasks`와 `package.json`, `.github/workflows/test.yml`에 이름을 더합니다.
 - 새 문자를 추가하면 `npm run fonts`로 글꼴을 갱신합니다.
 - 3D 코드에서 Three.js의 새 기능을 쓰면 `npm run three`로 필요한 기능만 담은 `docs/assets/three.min.js`를 갱신합니다.
 - 3D 외관이나 영업시간을 바꾸면 `node preview.cjs poster`로 미리보기와 공유용 이미지를 갱신합니다.

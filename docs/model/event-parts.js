@@ -185,7 +185,7 @@ export function balloons(front, x, z, colors) {
 }
 
 // 옥상 난간에 세우는 숫자판. 뒤에서 봐도 순서대로 읽히도록 뒷면에는 다른 글자를 적는다.
-export function signCard(parent, [front, back], x, y, z, background, tilt) {
+export function signCard(parent, [front, back], x, y, z, { background, ink }, tilt) {
   const g = group(parent, x, y, z)
   g.rotation.z = tilt
   box(g, background, 0, 0, 0, 0.84, 1.04, 0.13, 0.05)
@@ -197,7 +197,7 @@ export function signCard(parent, [front, back], x, y, z, background, tilt) {
       c.font = '900 236px Pretendard'
       c.textAlign = 'center'
       c.textBaseline = 'middle'
-      c.fillStyle = background === '#fff3dc' ? '#d3221b' : '#ffe9a8'
+      c.fillStyle = ink
       c.fillText(text, w / 2, h / 2 + 12)
     })
     decal(group(g, 0, 0, 0, side), print, 0, 0, 0.068, 0.8, 0.99)

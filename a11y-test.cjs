@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const { loadMenu } = require('./menu-html.cjs')
+const { loadMenu } = require('./site-data.cjs')
 
 // 화면을 보거나 소리를 듣지 않아도 같은 정보를 얻고 키보드만으로 이용할 수 있는지 확인한다.
 module.exports = async function a11yTest(browser, url) {

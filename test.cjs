@@ -1,6 +1,10 @@
 const assert = require('node:assert/strict')
-const { loadMenu } = require('./menu-html.cjs')
-module.exports = async (p) => {
+const { capture } = require('./desktop.cjs')
+const { loadMenu } = require('./site-data.cjs')
+
+// 데스크톱에서 매장을 돌려 보고 안내와 메뉴를 여는 흐름을 처음부터 끝까지 확인한다.
+module.exports = async function desktopTest(browser, url) {
+  const p = await capture(browser, url)
   // 가격이나 메뉴를 바꿔도 테스트를 고치지 않도록 사이트와 같은 메뉴 파일에서 기댓값을 만든다.
   const { menuItems, hours, closedDays } = await loadMenu()
   const expected = (type) => menuItems(type).flatMap(({ name, price }) => [name, price])

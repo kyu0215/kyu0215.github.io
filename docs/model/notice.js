@@ -1,5 +1,5 @@
 import { box, decal, group, texture, white } from './primitives.js'
-import { closedDays, hours } from '../menu-data.js'
+import { closedDays, contact, hours } from '../menu-data.js'
 
 // 주차 표지판 왼쪽 유리에 영업시간과 주소를 인쇄한 종이를 붙인다.
 export function windowNotice(front) {
@@ -38,7 +38,7 @@ export function windowNotice(front) {
     c.fillRect(52, 762, w - 104, 5)
     c.fillStyle = '#402017'
     c.font = '900 122px Pretendard'
-    c.fillText('가재울로 39', w / 2, 884, w - 104)
+    c.fillText(contact.street, w / 2, 884, w - 104)
   })
   box(notice, white, 0, 0, 0, width, height, 0.016, 0)
   decal(notice, print, 0, 0, 0.01, width, height)

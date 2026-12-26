@@ -11,7 +11,9 @@ import { announceClosed } from './viewer/closed.js'
 const modules = [
   'assets/three.min',
   'shop',
-  ...['controls', 'interactions', 'renderer', 'scene', 'sign-camera', 'tour'].map((name) => 'viewer/' + name),
+  ...['controls', 'interactions', 'picking', 'renderer', 'scene', 'sign-camera', 'tour', 'walk-camera'].map(
+    (name) => 'viewer/' + name
+  ),
   ...[
     'building',
     'chair',

@@ -1,3 +1,5 @@
+// 3D 간판과 유리에 붙인 안내문, 검색용 정보에 함께 쓴다. 화면에 적은 주소와 전화 연결은 index.html에 있다.
+export const contact = { phone: '02-374-8386', street: '가재울로 39' }
 // 벽면 메뉴판과 확대 화면에서 같은 가격을 사용한다. 없는 항목은 해당 주문 방식에서 생략한다.
 export const dishes = [
   { name: '족발 大 (앞발)', dine: 39000, takeout: 34000 },
@@ -34,11 +36,9 @@ export function closedDays() {
     .map((day) => day + '요일')
     .join(', ')
 }
+export const formatPrice = (price) => String(price).replace(/\B(?=(\d{3})+$)/g, ',') + '원'
 export function menuItems(type) {
   return dishes
     .filter((dish) => dish[type] != null)
-    .map((dish) => ({
-      name: dish.name,
-      price: String(dish[type]).replace(/\B(?=(\d{3})+$)/g, ',') + '원'
-    }))
+    .map((dish) => ({ name: dish.name, price: formatPrice(dish[type]) }))
 }

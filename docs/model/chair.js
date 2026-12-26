@@ -1,6 +1,6 @@
 import * as T from '../assets/three.min.js'
 import { group, mesh, shade } from './primitives.js'
-import { light } from '../quality.js'
+import { lowPower } from '../quality.js'
 
 // 야외용 일체형 플라스틱 의자. 등판, 팔걸이와 좌판의 모서리를 둥글게 사출한 형태다.
 const red = new T.MeshStandardMaterial({ color: '#ed1116', roughness: 0.245 })
@@ -8,10 +8,10 @@ function molded(shape, thickness = 0.046) {
   return new T.ExtrudeGeometry(shape, {
     depth: thickness,
     bevelEnabled: true,
-    bevelSegments: light ? 1 : 3,
+    bevelSegments: lowPower ? 1 : 3,
     bevelThickness: 0.012,
     bevelSize: 0.012,
-    curveSegments: light ? 4 : 12
+    curveSegments: lowPower ? 4 : 12
   }).translate(0, 0, -thickness / 2)
 }
 

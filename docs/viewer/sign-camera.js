@@ -19,6 +19,6 @@ export function faceSign(camera, sign, source, progress, width, height) {
   camera.setViewOffset(width, height, source.offsetX * (1 - turn), source.offsetY * (1 - turn), width, height)
   camera.position.set(0, 0, distance).applyQuaternion(camera.quaternion)
   camera.position.x += target.x * approach
-  camera.position.y += lerp(3.25, target.y, approach)
+  camera.position.y += lerp(source.centerY, target.y, approach)
   camera.position.z += target.z * approach
 }

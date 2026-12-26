@@ -2,7 +2,7 @@ import * as T from './assets/three.min.js'
 import { buildShell } from './model/building.js'
 import { addStorefront } from './model/storefront.js'
 import { batchStaticMeshes } from './model/instances.js'
-import { light } from './quality.js'
+import { lowPower } from './quality.js'
 
 // 그림자 한 칸의 크기는 그대로 두고 매장이 들어가는 범위까지만 그림자 맵을 만들어 메모리를 줄인다.
 function fitShadow(scene, light) {
@@ -28,8 +28,8 @@ function addLights(scene, { sky, ground, ambient, sun, strength, rim: back } = d
   scene.add(new T.HemisphereLight(sky, ground, ambient))
   const main = new T.DirectionalLight(sun, strength)
   main.position.set(-4, 10, 7)
-  main.castShadow = !light
-  if (!light) fitShadow(scene, main)
+  main.castShadow = !lowPower
+  if (!lowPower) fitShadow(scene, main)
   main.shadow.normalBias = 0.023
   main.shadow.bias = -0.00022
   main.shadow.radius = 9
@@ -43,10 +43,10 @@ export function createShop(photo, pig, decorate) {
   const scene = new T.Scene()
   const front = buildShell(scene)
   const storefront = addStorefront(front, photo, pig)
-  const { door, parking, notice, menus } = storefront
+  const { door, signs, menus } = storefront
   const mood = decorate?.(front, storefront)
   scene.updateMatrixWorld(true)
   addLights(scene, mood)
-  const blockers = batchStaticMeshes(scene, new Set([door, parking, notice, ...Object.values(menus)]))
+  const blockers = batchStaticMeshes(scene, new Set([door, ...Object.values(signs), ...Object.values(menus)]))
   return { scene, blockers, ...storefront }
 }

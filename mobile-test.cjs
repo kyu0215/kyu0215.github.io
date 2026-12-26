@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
-const { loadMenu } = require('./menu-html.cjs')
+const { loadMenu } = require('./site-data.cjs')
 
 // 한 파일이 불러오는 모듈을 끝까지 따라가 모은다.
 function moduleTree(file, found = new Set()) {

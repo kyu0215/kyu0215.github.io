@@ -1,5 +1,5 @@
 import * as T from '../assets/three.min.js'
-import { light } from '../quality.js'
+import { lowPower } from '../quality.js'
 
 const pi = Math.PI
 export const white = '#fff4ea',
@@ -29,12 +29,12 @@ export function mesh(parent, shape, col, x, y, z) {
 // 가로, 높이, 깊이와 모서리 반경으로 상자를 만든다. 반경 0은 각진 상자다.
 export function box(p, c, x, y, z, w, h, d, r = 0.025) {
   // 가는 몰딩과 작은 가구의 보이지 않는 모서리 분할을 줄인다.
-  if (light && Math.min(w, h, d) < 0.09) r = 0
+  if (lowPower && Math.min(w, h, d) < 0.09) r = 0
   const k = [w, h, d, r].join()
   if (!shapes.has(k))
     shapes.set(
       k,
-      r ? new T.RoundedBoxGeometry(w, h, d, !light && r > 0.04 ? 3 : 1, r) : new T.BoxGeometry(w, h, d)
+      r ? new T.RoundedBoxGeometry(w, h, d, !lowPower && r > 0.04 ? 3 : 1, r) : new T.BoxGeometry(w, h, d)
     )
   return mesh(p, shapes.get(k), c, x, y, z)
 }
@@ -47,7 +47,7 @@ export function group(p, x, y, z, angle = 0) {
   g.rotation.y = angle
   return g
 }
-const ball = new T.SphereGeometry(1, light ? 10 : 20, light ? 7 : 14)
+const ball = new T.SphereGeometry(1, lowPower ? 10 : 20, lowPower ? 7 : 14)
 
 // 단위 구를 축별로 늘려 잎사귀, 꽃잎, 차양 장식에 사용한다.
 export function oval(p, c, x, y, z, w, h, d) {
@@ -59,11 +59,11 @@ export function oval(p, c, x, y, z, w, h, d) {
 // 윗면과 아랫면 반경이 다른 화분과 조명 등을 만든다.
 export function cylinder(p, c, x, y, z, r1, r2, h) {
   const key = ['cylinder', r1, r2, h].join()
-  if (!shapes.has(key)) shapes.set(key, new T.CylinderGeometry(r1, r2, h, light ? 16 : 36))
+  if (!shapes.has(key)) shapes.set(key, new T.CylinderGeometry(r1, r2, h, lowPower ? 16 : 36))
   return mesh(p, shapes.get(key), c, x, y, z)
 }
 
-const textureScale = light ? 0.5 : 1
+const textureScale = lowPower ? 0.5 : 1
 
 // 간판이나 유리 무늬를 캔버스에 그린 뒤 색을 보존하는 sRGB 텍스처로 변환한다.
 export function texture(w, h, fn) {
@@ -75,7 +75,7 @@ export function texture(w, h, fn) {
   fn(ctx, w, h)
   const map = new T.CanvasTexture(canvas)
   map.colorSpace = T.SRGBColorSpace
-  map.anisotropy = light ? 1 : 4
+  map.anisotropy = lowPower ? 1 : 4
   // 그래픽 메모리에 올린 뒤에는 다시 쓰지 않는 캔버스의 메모리를 비운다.
   map.onUpdate = () => {
     canvas.width = canvas.height = 0

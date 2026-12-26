@@ -6,7 +6,7 @@ import { redChair } from './chair.js'
 import { parkingSign } from './parking-sign.js'
 import { windowNotice } from './notice.js'
 import { diningRoom } from './interior.js'
-import { label } from './signage.js'
+import { frontPrint, verticalPrint } from './signage.js'
 
 // 2층 창문 아래에 정면 간판과 돌출 간판을 붙인다.
 function addSigns(face, photo) {
@@ -15,11 +15,11 @@ function addSigns(face, photo) {
   windowFrame(face, -0.19, 4.61, 1.37, 0.53)
   box(face, coral, -0.19, 4.61, 0.048, 1.59, 0.69, 0.1)
   box(face, '#f8ebde', 0, 3.13, 0.11, 8.12, 1.04, 0.27, 0.057)
-  label(face, 0, 3.13, 0.251, 8.09, 1.035, { photo })
+  decal(face, frontPrint(photo), 0, 3.13, 0.251, 8.09, 1.035)
   shade(face, 0, 3.11, 0.003, 9.08, 1.67, 0.29, false, 18)
   const blade = group(face, -3.84, 5.03, 0.46, 0.81)
   box(blade, white, 0, 0, 0, 0.64, 2.98, 0.42, 0.05)
-  label(blade, 0, 0, 0.216, 0.608, 2.92, { vertical: true })
+  decal(blade, verticalPrint(), 0, 0, 0.216, 0.608, 2.92)
   box(face, brown, -3.8, 5.92, 0.18, 0.17, 0.1, 0.42)
   box(face, brown, -3.8, 3.93, 0.18, 0.17, 0.1, 0.42)
 }
@@ -56,7 +56,7 @@ function addEntrance(face) {
   }
   const glass = decal(door, reflection, 0, 1.31, 0, 1.06, 2.34)
   glass.material.side = DoubleSide
-  label(door, 0, 1.16, 0.07, 0.36, 1.56, { vertical: true, onDoor: true })
+  decal(door, verticalPrint({ outlined: true }), 0, 1.16, 0.07, 0.36, 1.56)
   box(door, '#efe1cf', -0.44, 1.1, 0.14, 0.07, 0.54, 0.11)
   box(door, '#efe1cf', -0.44, 1.1, -0.14, 0.07, 0.54, 0.11)
   hinge.traverse((part) => {
@@ -75,9 +75,8 @@ export function addStorefront(face, photo, pig) {
   awning(face, -2.02, 4, 12)
   awning(face, 2.631, 2.74, 9)
   const pot = plant(face, -3.72, 0.58, 1.04)
-  const parking = parkingSign(face)
-  const notice = windowNotice(face)
+  const signs = { parking: parkingSign(face), notice: windowNotice(face) }
   redChair(face, 2.03, 0.22)
   redChair(face, 3.08, -0.12)
-  return { door: hinge, parking, notice, menus, plant: pot }
+  return { door: hinge, signs, menus, plant: pot }
 }

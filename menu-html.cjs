@@ -1,13 +1,8 @@
 const fs = require('node:fs')
 const path = require('node:path')
+const { loadMenu } = require('./site-data.cjs')
 const page = path.join(__dirname, 'docs/index.html')
 const site = 'https://kyu0215.github.io/'
-
-// 사이트와 같은 메뉴 파일을 읽어 가격을 따로 적지 않는다.
-function loadMenu() {
-  const source = fs.readFileSync(path.join(__dirname, 'docs/menu-data.js'), 'utf8')
-  return import('data:text/javascript,' + encodeURIComponent(source))
-}
 
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 const indent = (text, size) => text.replace(/^(?=.)/gm, ' '.repeat(size))
@@ -23,9 +18,8 @@ const weekdays = {
 }
 
 // 검색 엔진이 상호, 전화번호, 영업시간, 메뉴와 가격을 구분해서 읽을 수 있게 한다.
-function structuredData({ dishes, hours, listDays }) {
+function structuredData({ contact, dishes, formatPrice, hours, listDays }) {
   const prices = dishes.flatMap(({ dine, takeout }) => [dine, takeout]).filter((price) => price != null)
-  const won = (price) => price.toLocaleString('ko-KR') + '원'
   const section = (name, type) => ({
     '@type': 'MenuSection',
     name,
@@ -44,10 +38,10 @@ function structuredData({ dishes, hours, listDays }) {
     name: '영양왕족발',
     url: site,
     image: site + 'assets/og.jpg',
-    telephone: '+82-2-374-8386',
+    telephone: contact.phone.replace(/^0/, '+82-'),
     address: {
       '@type': 'PostalAddress',
-      streetAddress: '가재울로 39',
+      streetAddress: contact.street,
       addressLocality: '서대문구',
       addressRegion: '서울특별시',
       addressCountry: 'KR'
@@ -59,7 +53,7 @@ function structuredData({ dishes, hours, listDays }) {
       closes: close
     })),
     servesCuisine: ['한식', '족발'],
-    priceRange: won(Math.min(...prices)) + '~' + won(Math.max(...prices)),
+    priceRange: formatPrice(Math.min(...prices)) + '~' + formatPrice(Math.max(...prices)),
     hasMenu: {
       '@type': 'Menu',
       name: '영양왕족발 메뉴',
@@ -71,8 +65,8 @@ function structuredData({ dishes, hours, listDays }) {
 }
 
 // 화면낭독기가 한자를 건너뛰지 않도록 크기는 한글로 적고, 팔지 않는 칸도 비워 두지 않는다.
-function menuTable({ dishes }) {
-  const price = (value) => (value == null ? '없음' : value.toLocaleString('ko-KR') + '원')
+function menuTable({ dishes, formatPrice }) {
+  const price = (value) => (value == null ? '없음' : formatPrice(value))
   const rows = dishes.map(({ name, dine, takeout }) =>
     [
       '<tr>',
@@ -129,9 +123,7 @@ async function build() {
   )
 }
 
-module.exports = { loadMenu }
-if (require.main === module)
-  build().catch((error) => {
-    console.error(error.message)
-    process.exitCode = 1
-  })
+build().catch((error) => {
+  console.error(error.message)
+  process.exitCode = 1
+})

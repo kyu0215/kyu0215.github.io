@@ -38,6 +38,8 @@ export function mountScene(host, { shop, renderer }, menu, onLoss) {
     'webglcontextlost',
     () => {
       observer.disconnect()
+      // 실내에서 돌아오며 한 번 더 그릴 때 이미 정리한 표식이 다시 나타나지 않게 한다.
+      renderer.afterDraw(null)
       controls.destroy()
       interactions.destroy()
       tour.destroy()

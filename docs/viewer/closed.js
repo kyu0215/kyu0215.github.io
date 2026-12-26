@@ -1,21 +1,21 @@
 import { koreanTime } from '../events.js'
-import { closedDays, hours, listDays } from '../menu-data.js'
+import { hours, listDays } from '../menu-data.js'
 import { bindDismiss } from './dialog.js'
 
 const week = [...'일월화수목금토']
+const openingTime = (day) => hours.find(({ days }) => listDays(days).includes(week[day]))?.open
 
 // 한국 날짜로 쉬는 날이면 그 요일과 다음에 문을 여는 때를 돌려준다. 휴무일은 menu-data.js를 따른다.
 function closedToday() {
   // 다른 날에 미리 보려면 주소 끝에 ?closed=1을 붙인다. ?closed=0이면 쉬는 날에도 띄우지 않는다.
   const preview = new URLSearchParams(location.search).get('closed')
-  const closed = (day) => closedDays().includes(week[day] + '요일')
   let today = koreanTime().getUTCDay()
-  if (preview === '1') today = week.findIndex((_, day) => closed(day))
-  if (preview === '0' || today < 0 || !closed(today)) return null
+  if (preview === '1') today = week.findIndex((_, day) => !openingTime(day))
+  if (preview === '0' || today < 0 || openingTime(today)) return null
   for (let after = 1; after < 7; after++) {
-    const day = week[(today + after) % 7]
-    const next = hours.find(({ days }) => listDays(days).includes(day))
-    if (next) return { day: week[today], opening: (after === 1 ? '내일 ' : '') + day + '요일 ' + next.open }
+    const next = (today + after) % 7
+    const time = openingTime(next)
+    if (time) return { day: week[today], opening: (after === 1 ? '내일 ' : '') + week[next] + '요일 ' + time }
   }
   return null
 }

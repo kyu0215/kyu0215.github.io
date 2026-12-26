@@ -1,14 +1,18 @@
 import * as T from '../assets/three.min.js'
-import { light, pixelLimit, pixelRatio, contextOptions } from '../quality.js'
+import { lowPower, pixelLimit, pixelRatio, contextOptions } from '../quality.js'
 
 // 밀린 입력과 애니메이션을 먼저 처리하도록 잠시 쉰다.
 export const pause = () => new Promise((resolve) => setTimeout(resolve))
+
+// 바깥에서 볼 때 화면에 담는 가로 범위와 바라보는 높이. 실내로 이동하는 카메라는 view()로 이 값을 받아 이어서 움직인다.
+const viewWidth = 14.34
+const centerY = 3.25
 
 // 카메라만 움직이는 정적 매장이므로 그림자 맵은 처음 한 번만 계산한다.
 export function createRenderer(canvas, scene) {
   const renderer = new T.WebGLRenderer({ canvas, ...contextOptions })
   Object.assign(renderer.shadowMap, {
-    enabled: !light,
+    enabled: !lowPower,
     type: T.PCFShadowMap,
     autoUpdate: false,
     needsUpdate: true
@@ -33,7 +37,7 @@ export function createRenderer(canvas, scene) {
   function resize() {
     const { clientWidth: width, clientHeight: height } = canvas
     if (!width || !height) return
-    const halfWidth = 14.34 / 2
+    const halfWidth = viewWidth / 2
     const halfHeight = (halfWidth * height) / width
     Object.assign(camera, { left: -halfWidth, right: halfWidth, top: halfHeight, bottom: -halfHeight })
     camera.updateProjectionMatrix()
@@ -44,29 +48,27 @@ export function createRenderer(canvas, scene) {
   }
 
   // 중심부터 받침대 아래까지의 높이와 바닥 대각선의 절반으로 세로 투영 범위를 계산한다.
-  const center = 3.25
-  let view
   const baseRadius = Math.hypot(9.34, 6.36) / 2
+  let view, onDraw
   function draw(angle, tilt) {
     // 카메라의 위치와 방향에 같은 회전을 적용해 꼭대기와 바닥을 지날 때도 방향이 이어진다.
     camera.rotation.set(-tilt, angle, 0, 'YXZ')
     camera.position.set(0, 0, 18).applyQuaternion(camera.quaternion)
-    camera.position.y += center
+    camera.position.y += centerY
 
     // 기울어진 받침대가 화면이나 하단 조작 버튼에 걸릴 때만 시야를 넓힌다.
-    const extent = (center + 0.39) * Math.abs(Math.cos(tilt)) + baseRadius * Math.abs(Math.sin(tilt))
+    const extent = (centerY + 0.39) * Math.abs(Math.cos(tilt)) + baseRadius * Math.abs(Math.sin(tilt))
     const zoom = Math.min(1, 5.22 / extent)
     if (camera.zoom !== zoom) {
       camera.zoom = zoom
       camera.updateProjectionMatrix()
     }
-    view = { angle, tilt, zoom }
+    view = { angle, tilt, centerY, width: viewWidth / zoom }
     renderer.render(scene, camera)
     onDraw?.()
   }
 
   // 현재 모델의 표지판을 복제해 안내창에서 사용할 정면에 가까운 고해상도 이미지를 만든다.
-  let onDraw
   function signPreview(sign) {
     const studio = new T.Scene()
     const copy = sign.clone()
@@ -79,7 +81,7 @@ export function createRenderer(canvas, scene) {
     const lens = new T.OrthographicCamera(-0.91, 0.91, 0.91, -0.91, 0.1, 20)
     lens.position.set(0, 1, 6)
     lens.lookAt(0, 0, 0)
-    const size = light ? 448 : 640
+    const size = lowPower ? 448 : 640
     renderer.setDrawingBufferSize(size, size, 1)
     try {
       renderer.render(studio, lens)

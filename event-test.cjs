@@ -1,11 +1,9 @@
 const assert = require('node:assert/strict')
-const fs = require('node:fs')
-const path = require('node:path')
+const { loadEvents } = require('./site-data.cjs')
 
 // 날짜마다 알맞은 이벤트가 켜지고, 장식이 버튼과 안내를 가리지 않는지 확인한다.
 module.exports = async function eventTest(browser, url) {
-  const source = fs.readFileSync(path.join(__dirname, 'docs/events.js'), 'utf8')
-  const { events, eventOn } = await import('data:text/javascript,' + encodeURIComponent(source))
+  const { events, eventOn } = await loadEvents()
   const on = (time) => eventOn(Date.parse(time + '+09:00'))?.id
 
   // 한국 시각으로 자정이 되는 순간에 바뀐다.

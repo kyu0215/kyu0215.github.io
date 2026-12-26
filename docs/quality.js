@@ -7,9 +7,9 @@ const cores = navigator.hardwareConcurrency
 const recentApple = touch && navigator.vendor.startsWith('Apple') && 'popover' in HTMLElement.prototype
 const limited =
   (memory && memory <= 4) || (cores && cores <= 4) || (touch && (!memory || !cores || cores <= 6))
-export const light = Boolean((limited && !recentApple) || navigator.connection?.saveData)
+export const lowPower = Boolean((limited && !recentApple) || navigator.connection?.saveData)
 
 // 고밀도 화면에서도 전체 화면으로 이동했을 때 그리는 픽셀 수를 제한한다.
-export const pixelLimit = light ? 520000 : touch ? 1250000 : 2200000
-export const pixelRatio = light ? Math.min(1.35, devicePixelRatio) : Math.min(2, devicePixelRatio * 1.65)
-export const contextOptions = { alpha: true, antialias: !light }
+export const pixelLimit = lowPower ? 520000 : touch ? 1250000 : 2200000
+export const pixelRatio = lowPower ? Math.min(1.35, devicePixelRatio) : Math.min(2, devicePixelRatio * 1.65)
+export const contextOptions = { alpha: true, antialias: !lowPower }

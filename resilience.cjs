@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const { loadMenu } = require('./menu-html.cjs')
+const { loadMenu } = require('./site-data.cjs')
 
 // WebGL 미지원, 3D 모듈 로딩 지연 및 실패, 입장 후 컨텍스트 손실을 재현한다.
 module.exports = async function resilience(browser, url) {
@@ -47,6 +47,12 @@ module.exports = async function resilience(browser, url) {
       )
     }
     await wait('.model.still')
+    // 3D 화면이 없을 때는 동작하는 안내문 표식만 남아야 한다.
+    if (mode === 'lost')
+      assert.deepEqual(
+        await page.locator('.markers .marker:not([hidden])').evaluateAll((markers) => markers.map((el) => el.className)),
+        ['marker notice']
+      )
     await tap('#parking-shortcut')
     await wait('.parking-info[open]')
     await page.waitForFunction(() => document.querySelector('.big-sign').naturalWidth > 0)

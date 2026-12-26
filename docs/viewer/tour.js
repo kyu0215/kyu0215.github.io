@@ -1,16 +1,14 @@
-import { faceSign } from './sign-camera.js'
-import { pickAt } from './interactions.js'
 import * as T from '../assets/three.min.js'
+import { pickAt } from './picking.js'
+import { faceSign } from './sign-camera.js'
+import { walkInside } from './walk-camera.js'
 
-const { lerp, smoothstep, clamp } = T.MathUtils
-const centerX = 0.55,
-  eye = 1.58,
-  entranceZ = 1.35
+const { smoothstep, clamp } = T.MathUtils
 const defaultPitch = -0.15
 // 좁은 화면에서는 식탁을, 가로 화면에서는 식탁과 벽 간판을 함께 보여 준다.
 const initialYaw = () => (innerWidth < innerHeight ? 1.38 : 1.04)
 
-// 외부 직교 카메라에서 문 앞 시점으로 접근한 뒤 실제 출입구를 지나 홀 안에서 왼쪽을 바라본다.
+// 정문으로 들어가 홀을 둘러보거나 표지판 앞까지 다녀오는 이동을 시작하고 끝낸다.
 export function createTour(host, canvas, shop, renderer, menu) {
   const { door } = shop
   const dialog = document.querySelector('.tour')
@@ -38,39 +36,24 @@ export function createTour(host, canvas, shop, renderer, menu) {
     frame = 0,
     previous = 0
   let source, focus, yaw, pitch
-  let menuOnArrival = false
-  // 표지판이나 안내문을 보러 갈 때만 목적지와 도착한 뒤의 동작을 저장한다.
-  let visit = null
+  // 표지판이나 안내문을 보러 갈 때만 목적지를 저장한다. 비어 있으면 실내로 들어간다.
+  let sign = null
+  let onArrival = null
 
   // 시작점에서 한 바퀴 이상 회전한 상태라도 짧은 방향으로 정면에 맞춘다.
   const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle))
   function draw() {
-    const w = canvas.clientWidth,
-      h = canvas.clientHeight
-    if (visit) {
-      faceSign(camera, visit.sign, source, progress, w, h)
-      renderer.renderTour(camera)
-      return
+    const { clientWidth: width, clientHeight: height } = canvas
+    if (sign) faceSign(camera, sign, source, progress, width, height)
+    else {
+      walkInside(camera, { yaw, pitch }, source, progress, width, height)
+      // 문이 열린 뒤 문턱을 통과하고 실내에 도착하면 다시 닫는다.
+      door.rotation.y = 1.95 * smoothstep(progress, 0.25, 0.62) * (1 - smoothstep(progress, 0.84, 1))
     }
-    const align = smoothstep(progress, 0, 0.42)
-    const walk = smoothstep(progress, 0.37, 0.9)
-    const look = smoothstep(progress, 0.78, 1)
-    const aspect = w / h
-    const fov = clamp((2 * Math.atan(1.12 / aspect) * 180) / Math.PI, 68, 94)
-    const distance = 5 * Math.pow(36, 1 - align)
-    // 시야각 대신 화면에 보이는 높이를 보간해 입장 초반에 건물이 작아지지 않게 한다.
-    const height = lerp(source.height, 10 * Math.tan(T.MathUtils.degToRad(fov / 2)), align)
-    camera.fov = T.MathUtils.radToDeg(2 * Math.atan(height / (2 * distance)))
-    camera.setViewOffset(w, h, source.offsetX * (1 - align), source.offsetY * (1 - align), w, h)
-    camera.rotation.set(-source.tilt * (1 - align), source.angle * (1 - align), 0, 'YXZ')
-    camera.position.set(0, 0, distance).applyQuaternion(camera.quaternion)
-    camera.position.x += centerX * align
-    camera.position.y += lerp(3.25, eye, align)
-    camera.position.z += entranceZ * align - 5.94 * walk
-    if (look > 0) camera.rotation.set(pitch * look, yaw * look, 0, 'YXZ')
-    // 문이 열린 뒤 문턱을 통과하고 실내에 도착하면 다시 닫는다.
-    door.rotation.y = 1.95 * smoothstep(progress, 0.25, 0.62) * (1 - smoothstep(progress, 0.84, 1))
     renderer.renderTour(camera)
+    if (!sign) placeMarkers()
+  }
+  function placeMarkers() {
     for (const { button, object, point } of markers) {
       const anchor = object.localToWorld(point.clone()).project(camera)
       button.hidden =
@@ -100,7 +83,7 @@ export function createTour(host, canvas, shop, renderer, menu) {
     cancelAnimationFrame(frame)
     frame = 0
     door.rotation.y = 0
-    visit = null
+    sign = onArrival = null
     status.textContent = ''
     dialog.setAttribute('aria-label', tourLabel)
     dialog.classList.remove('inside', 'looked')
@@ -113,22 +96,20 @@ export function createTour(host, canvas, shop, renderer, menu) {
   }
   function tick(now) {
     frame = 0
-    const duration = visit ? (destination ? 1750 : 900) : 2250
+    const duration = sign ? (destination ? 1750 : 900) : 2250
     const delta = reduced.matches ? 1 : clamp((now - previous) / duration, 0, 1)
     previous = now
     progress = destination ? Math.min(1, progress + delta) : Math.max(0, progress - delta)
     if (progress === 0 && !destination) return finish()
     draw()
     if (progress !== destination) frame = requestAnimationFrame(tick)
-    else if (visit) visit.onArrival(close)
     else {
-      dialog.classList.add('inside')
-      announceChoices()
-      // 이동을 마친 프레임에서만 열어 동작 줄이기와 느린 기기에서도 순서를 지킨다.
-      if (menuOnArrival) {
-        menuOnArrival = false
-        menu.open('dine')
+      if (!sign) {
+        dialog.classList.add('inside')
+        announceChoices()
       }
+      // 이동을 마친 프레임에서만 실행해 동작 줄이기와 느린 기기에서도 순서를 지킨다.
+      onArrival?.()
     }
   }
   // 애니메이션 중 나가기를 누르면 현재 위치에서 이동 경로를 거꾸로 따라간다.
@@ -138,28 +119,28 @@ export function createTour(host, canvas, shop, renderer, menu) {
     cancelAnimationFrame(frame)
     frame = requestAnimationFrame(tick)
   }
-  function open(trigger = null, destinationSign = null) {
+  function open(trip = {}) {
     if (dialog.open) return
-    visit = destinationSign
-    menuOnArrival = Boolean(trigger && !visit)
+    ;({ sign = null, onArrival = null } = trip)
     const rect = canvas.getBoundingClientRect()
-    const { angle, tilt, zoom } = renderer.view()
+    const { angle, tilt, centerY, width } = renderer.view()
     source = {
       angle: wrap(angle),
       tilt: wrap(tilt),
-      height: (14.34 * innerHeight) / (rect.width * zoom),
+      centerY,
+      height: (width * innerHeight) / rect.width,
       offsetX: innerWidth / 2 - rect.left - rect.width / 2,
       offsetY: innerHeight / 2 - rect.top - rect.height / 2
     }
     yaw = initialYaw()
     pitch = defaultPitch
-    focus = trigger || (document.activeElement === enter ? enter : canvas)
+    focus = trip.trigger || (document.activeElement === enter ? enter : canvas)
     canvas.classList.remove('pickable')
-    if (visit) dialog.setAttribute('aria-label', visit.sign.name + '으로 이동')
+    if (sign) dialog.setAttribute('aria-label', sign.name + '으로 이동')
     canvas.setAttribute(
       'aria-label',
-      visit
-        ? visit.sign.name + '으로 이동 중입니다. Escape 키로 돌아가세요.'
+      sign
+        ? sign.name + '으로 이동 중입니다. Escape 키로 돌아가세요.'
         : '매장 내부. 드래그하거나 방향키로 둘러보고 양쪽 벽의 메뉴판을 선택하세요. Escape 키로 나가세요.'
     )
     dialog.append(canvas)
@@ -170,7 +151,6 @@ export function createTour(host, canvas, shop, renderer, menu) {
   }
   function close() {
     if (!dialog.open || !destination) return
-    menuOnArrival = false
     dialog.classList.remove('inside')
     yaw = wrap(yaw)
     travel(0)
@@ -178,7 +158,7 @@ export function createTour(host, canvas, shop, renderer, menu) {
 
   // 실내에서는 눈높이를 유지해 시선만 회전한다.
   function lookAround(dx, dy) {
-    if (visit || progress !== 1 || !destination) return
+    if (sign || progress !== 1 || !destination) return
     dialog.classList.add('looked')
     yaw += dx
     pitch = clamp(pitch + dy, -1.38, 1.38)
@@ -206,13 +186,14 @@ export function createTour(host, canvas, shop, renderer, menu) {
       return dialog.open
     },
     showMenu: menu.open,
-    enterForMenu: (button) => open(button),
-    visit: (button, sign, onArrival) => open(button, { sign, onArrival }),
+    enterForMenu: (trigger) => open({ trigger, onArrival: () => menu.open('dine') }),
+    // 도착하면 원래 자리로 돌아가는 함수를 넘겨준다.
+    visit: (trigger, sign, onArrival) => open({ trigger, sign, onArrival: () => onArrival(close) }),
     hover(id) {
       for (const pin of menu.pins) pin.classList.toggle('hovered', id === pin.dataset.menu)
     },
     hit(e) {
-      if (visit || frame || (dialog.open && progress !== 1)) return false
+      if (sign || frame || (dialog.open && progress !== 1)) return null
       return pickAt(shop, canvas, camera, e, true)
     },
     toggle() {

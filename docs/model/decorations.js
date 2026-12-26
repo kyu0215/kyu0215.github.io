@@ -220,8 +220,12 @@ function halloween(front) {
 function newyear(front) {
   // 연말에 미리 볼 때도 다가올 해가 나오도록 반년 뒤의 연도를 쓴다.
   const year = String(koreanTime(Date.now() + 180 * 86400000).getUTCFullYear())
+  const colors = [
+    { background: '#d3302a', ink: '#ffe9a8' },
+    { background: '#fff3dc', ink: '#d3221b' }
+  ]
   ;[...year].forEach((digit, i) =>
-    signCard(front, [digit, year[3 - i]], -1.65 + i * 0.94, 7.38, -0.05, i % 2 ? '#fff3dc' : '#d3302a', [0.05, -0.04, 0.03, -0.06][i])
+    signCard(front, [digit, year[3 - i]], -1.65 + i * 0.94, 7.38, -0.05, colors[i % 2], [0.05, -0.04, 0.03, -0.06][i])
   )
   const flag = plate(
     shape([
@@ -231,8 +235,8 @@ function newyear(front) {
     ]),
     0.01
   )
-  const colors = ['#e0332c', gold, '#fff6e6', '#2f7fd0']
-  garland(front, { swags: 4, each: 7, sag: 0.17 }, (x, y, z, i) => mesh(front, flag, colors[i % 4], x, y, z - 0.005))
+  const flags = ['#e0332c', gold, '#fff6e6', '#2f7fd0']
+  garland(front, { swags: 4, each: 7, sag: 0.17 }, (x, y, z, i) => mesh(front, flag, flags[i % 4], x, y, z - 0.005))
   balloons(front, -4.02, 1.25, ['#e0332c', gold, '#fff6e6', '#ff8f86', '#e0332c'])
   balloons(front, 4.1, 1.2, [gold, '#e0332c', '#fff6e6', gold, '#ff8f86'])
   return { sky: 0xfff6ea, ground: 0xffe2c4, ambient: 1.76, sun: 0xffecd2, strength: 2.2, rim: 0xffe0b0 }

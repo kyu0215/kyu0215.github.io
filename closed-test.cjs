@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const { loadMenu } = require('./menu-html.cjs')
+const { loadMenu } = require('./site-data.cjs')
 
 // 쉬는 날에만 휴무 팻말이 한 번 나오고, 이용하던 창을 가리지 않는지 확인한다.
 module.exports = async function closedTest(browser, url) {
